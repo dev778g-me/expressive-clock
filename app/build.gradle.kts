@@ -8,8 +8,11 @@ plugins {
 
 android {
     namespace = "com.dev.expressiveclock"
-    compileSdk = 37
-
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "com.dev.expressiveclock"
         minSdk = 26
@@ -108,6 +111,7 @@ kotlin {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.animation.graphics)
 
     implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.ui)

@@ -12,6 +12,7 @@ graphicsShapes = "1.0.1"
 materialKolor = "6.0.0"
 junit = "4.13.2"
 androidxTestCore = "1.7.0"
+animationGraphics = "1.13.0"
 
 
 
@@ -41,6 +42,7 @@ play-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
+androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics", version.ref = "animationGraphics" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
