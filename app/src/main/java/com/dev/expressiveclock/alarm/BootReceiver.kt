@@ -24,7 +24,7 @@ class BootReceiver : BroadcastReceiver() {
 
     private suspend fun reschedule(context: Context) {
         val store = ClockStore(context)
-        Notifications.ensureChannels(context)
+        ClockNotifications.ensureChannels(context)
         AlarmScheduler.scheduleAll(context, store.alarmsNow())
         store.timerNow()?.let { TimerScheduler.sync(context, it) }
     }

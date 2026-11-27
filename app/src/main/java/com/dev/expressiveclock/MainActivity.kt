@@ -8,8 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.dev.expressiveclock.alarm.Notifications
-import com.dev.expressiveclock.overlay.OverlayManager
+import com.dev.expressiveclock.alarm.ClockNotifications
 import com.dev.expressiveclock.ui.ClockApp
 
 class MainActivity : ComponentActivity() {
@@ -19,18 +18,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        startTab = intent?.getStringExtra(Notifications.EXTRA_TAB)
+        startTab = intent?.getStringExtra(ClockNotifications.EXTRA_TAB)
         setContent { ClockApp(startTab = startTab) }
-    }
-
-    override fun onPostResume() {
-        super.onPostResume()
-        OverlayManager.onClockActivityForegrounded()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        startTab = intent.getStringExtra(Notifications.EXTRA_TAB)
+        startTab = intent.getStringExtra(ClockNotifications.EXTRA_TAB)
     }
 }

@@ -187,7 +187,6 @@ private fun Preferences.toSettings() = ClockSettings(
         paletteStyle = this[stringPreferencesKey("paletteStyle")] ?: "TonalSpot",
         colorSpec = this[stringPreferencesKey("colorSpec")] ?: "SPEC_2021",
         contrast = this[stringPreferencesKey("contrast")] ?: "Default",
-        dynamicIsland = this[booleanPreferencesKey("dynamicIsland")] ?: false,
         overlayOffsetX = this[intPreferencesKey("overlayOffsetX")] ?: FACTORY_OVERLAY_OFFSET_X,
         overlayOffsetY = this[intPreferencesKey("overlayOffsetY")] ?: FACTORY_OVERLAY_OFFSET_Y,
         overlayWidthOffset = this[intPreferencesKey("overlayWidthOffset")] ?: FACTORY_OVERLAY_WIDTH_OFFSET,
@@ -195,6 +194,7 @@ private fun Preferences.toSettings() = ClockSettings(
     ),
     defaultStartupPage = enumOr(this[stringPreferencesKey("defaultStartupPage")], DefaultStartupPage.ALARMS),
     hasCompletedInitialSetup = this[booleanPreferencesKey("hasCompletedInitialSetup")] ?: false,
+    useShortAppName = this[booleanPreferencesKey("useShortAppName")] ?: false,
 )
 
 private fun androidx.datastore.preferences.core.MutablePreferences.writeSettings(s: ClockSettings) {
@@ -219,13 +219,13 @@ private fun androidx.datastore.preferences.core.MutablePreferences.writeSettings
     this[stringPreferencesKey("paletteStyle")] = s.theme.paletteStyle
     this[stringPreferencesKey("colorSpec")] = s.theme.colorSpec
     this[stringPreferencesKey("contrast")] = s.theme.contrast
-    this[booleanPreferencesKey("dynamicIsland")] = s.theme.dynamicIsland
     this[intPreferencesKey("overlayOffsetX")] = s.theme.overlayOffsetX
     this[intPreferencesKey("overlayOffsetY")] = s.theme.overlayOffsetY
     this[intPreferencesKey("overlayWidthOffset")] = s.theme.overlayWidthOffset
     this[intPreferencesKey("overlayHeightOffset")] = s.theme.overlayHeightOffset
     this[stringPreferencesKey("defaultStartupPage")] = s.defaultStartupPage.name
     this[booleanPreferencesKey("hasCompletedInitialSetup")] = s.hasCompletedInitialSetup
+    this[booleanPreferencesKey("useShortAppName")] = s.useShortAppName
 }
 
 /** Falls back rather than throwing: a preference file written by a newer build must not crash. */

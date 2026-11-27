@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -38,7 +37,7 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Notifications.ensureChannels(this)
+        ClockNotifications.ensureChannels(this)
         when (intent?.action) {
             ACTION_START -> startRinging(intent.getLongExtra(AlarmReceiver.EXTRA_ID, -1L))
             ACTION_START_TIMER -> startTimerChime()
@@ -90,9 +89,9 @@ class AlarmService : Service() {
 
     private fun foreground(n: android.app.Notification) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(Notifications.ID_RINGING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            startForeground(ClockNotifications.ID_RINGING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
-            startForeground(Notifications.ID_RINGING, n)
+            startForeground(ClockNotifications.ID_RINGING, n)
         }
     }
 
@@ -139,7 +138,7 @@ class AlarmService : Service() {
         player = null
         vibrator?.cancel()
         scope.cancel()
-        NotificationManagerCompat.from(this).cancel(Notifications.ID_RINGING)
+        NotificationManagerCompat.from(this).cancel(ClockNotifications.ID_RINGING)
         super.onDestroy()
     }
 
@@ -160,7 +159,7 @@ class AlarmService : Service() {
         }
 
         private fun ringingNotification(context: Context, id: Long, label: String) =
-            NotificationCompat.Builder(context, Notifications.CHANNEL_ALARM)
+            NotificationCompat.Builder(context, ClockNotifications.CHANNEL_ALARM)
                 .setSmallIcon(R.drawable.ic_stat_alarm)
                 .setContentTitle(label)
                 .setContentText("Alarm")
@@ -171,12 +170,12 @@ class AlarmService : Service() {
                 .setAutoCancel(false)
                 .setFullScreenIntent(AlarmRingActivity.intent(context, id, label), true)
                 .setContentIntent(AlarmRingActivity.intent(context, id, label))
-                .addAction(0, "Snooze", Notifications.broadcast(context, ClockActionReceiver.ACTION_SNOOZE, 10, id))
-                .addAction(0, "Dismiss", Notifications.broadcast(context, ClockActionReceiver.ACTION_DISMISS, 11, id))
+                .addAction(0, "Snooze", ClockNotifications.broadcast(context, ClockActionReceiver.ACTION_SNOOZE, 10, id))
+                .addAction(0, "Dismiss", ClockNotifications.broadcast(context, ClockActionReceiver.ACTION_DISMISS, 11, id))
                 .build()
 
         private fun timerNotification(context: Context) =
-            NotificationCompat.Builder(context, Notifications.CHANNEL_ALARM)
+            NotificationCompat.Builder(context, ClockNotifications.CHANNEL_ALARM)
                 .setSmallIcon(R.drawable.ic_stat_timer)
                 .setContentTitle("Timer")
                 .setContentText("Time's up")
@@ -184,8 +183,8 @@ class AlarmService : Service() {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
-                .setContentIntent(Notifications.openApp(context, Notifications.TAB_TIMERS))
-                .addAction(0, "Stop", Notifications.broadcast(context, ClockActionReceiver.ACTION_TIMER_CANCEL, 24))
+                .setContentIntent(ClockNotifications.openApp(context, ClockNotifications.TAB_TIMERS))
+                .addAction(0, "Stop", ClockNotifications.broadcast(context, ClockActionReceiver.ACTION_TIMER_CANCEL, 24))
                 .build()
     }
 }

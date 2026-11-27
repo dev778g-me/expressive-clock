@@ -71,7 +71,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.dev.expressiveclock.overlay.OverlayAccessibilityService
 import com.dev.expressiveclock.ui.screens.settings.joinedBlockShape
 
 /**
@@ -87,13 +86,11 @@ fun OnboardingScreen(
     var isNotificationsGranted by remember { mutableStateOf(checkNotificationsGranted(context)) }
     var isFullScreenIntentGranted by remember { mutableStateOf(checkFullScreenIntentGranted(context)) }
     var isBackgroundGranted by remember { mutableStateOf(checkBackgroundGranted(context)) }
-    var isAccessibilityGranted by remember { mutableStateOf(checkAccessibilityGranted(context)) }
 
     fun refreshStates() {
         isNotificationsGranted = checkNotificationsGranted(context)
         isFullScreenIntentGranted = checkFullScreenIntentGranted(context)
         isBackgroundGranted = checkBackgroundGranted(context)
-        isAccessibilityGranted = checkAccessibilityGranted(context)
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -217,6 +214,8 @@ fun OnboardingScreen(
             buttonTextColor = Color(0xFF072107),
             isGranted = isBackgroundGranted,
             iconShape = MaterialShapes.Puffy,
+            isFirst = false,
+            isLast = true,
             onSetup = {
                 Log.d("DynamicIslandOverlay", "SETUP BATTERY DIRECT REQUEST")
                 @Suppress("BATTERY_CHARGING_STATE")
@@ -226,30 +225,6 @@ fun OnboardingScreen(
                 launchIntent(context, intent) {
                     Log.d("DynamicIslandOverlay", "SETUP BATTERY FALLBACK")
                     Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                }
-            },
-        )
-
-        Spacer(Modifier.height(2.dp))
-
-        OnboardingSetupCard(
-            title = "Accessibility (optional)",
-            description = "Enable the Dynamic Island to show active timers and stopwatch controls over other apps, with interactive controls (e.g. pause, lap, dismiss). No personal data or screen content is read or collected.",
-            icon = Icons.Outlined.AccessibilityNew,
-            iconBgColor = Color(0xFFD7E3FF),
-            iconTintColor = Color(0xFF13428B),
-            buttonBgColor = Color(0xFFD7E3FF),
-            buttonTextColor = Color(0xFF001B3F),
-            isGranted = isAccessibilityGranted,
-            iconShape = MaterialShapes.Flower,
-            isFirst = false,
-            isLast = true,
-            onSetup = {
-                Log.d("DynamicIslandOverlay", "SETUP ACCESSIBILITY REQUEST")
-                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                val launched = launchIntent(context, intent)
-                if (launched) {
-                    Toast.makeText(context, "Tap Expressive Clock and turn on Accessibility.", Toast.LENGTH_LONG).show()
                 }
             },
         )
@@ -419,26 +394,6 @@ private fun checkFullScreenIntentGranted(context: Context): Boolean {
 private fun checkBackgroundGranted(context: Context): Boolean {
     val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
     return pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
-}
-
-fun checkAccessibilityGranted(context: Context): Boolean {
-    val enabledServicesSetting = Settings.Secure.getString(
-        context.contentResolver,
-        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-    ) ?: return false
-
-    val expectedComponent = ComponentName(context, OverlayAccessibilityService::class.java)
-    val colonSplitter = TextUtils.SimpleStringSplitter(':')
-    colonSplitter.setString(enabledServicesSetting)
-
-    while (colonSplitter.hasNext()) {
-        val componentNameString = colonSplitter.next()
-        val enabledComponent = ComponentName.unflattenFromString(componentNameString)
-        if (enabledComponent != null && enabledComponent == expectedComponent) {
-            return true
-        }
-    }
-    return false
 }
 
 private fun launchIntent(context: Context, intent: Intent, fallbackProvider: (() -> Intent)? = null): Boolean {

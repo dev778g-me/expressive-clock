@@ -75,7 +75,6 @@ import com.dev.expressiveclock.data.DefaultStartupPage
 import com.dev.expressiveclock.data.SILENT
 import com.dev.expressiveclock.data.WeekStart
 import com.dev.expressiveclock.data.formatPresetLabel
-import com.dev.expressiveclock.ui.screens.checkAccessibilityGranted
 import com.dev.expressiveclock.ui.screens.themePresetLabel
 import com.dev.expressiveclock.ui.sheets.ThemePresetSheet
 import com.dev.expressiveclock.ui.sheets.TimerPresetsSheet
@@ -90,8 +89,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<SettingsPicker?>(null) }
     var showThemePresets by remember { mutableStateOf(false) }
-    var showCalibrationDialog by remember { mutableStateOf(false) }
-    var showAccessibilityPromptDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val fadeDistance = with(LocalDensity.current) { 32.dp.toPx() }
     val headerFalloff by animateFloatAsState(
@@ -305,51 +302,11 @@ fun SettingsScreen(
                         subtitle = "Vibrate when a timer finishes",
                         checked = settings.timers.vibrate,
                         isFirst = false,
-                        isLast = false,
+                        isLast = true,
                         onCheckedChange = { value ->
                             onChange { it.copy(timers = it.timers.copy(vibrate = value)) }
                         },
                     )
-    val isAccConnected = checkAccessibilityGranted(context)
-                    SettingsSwitchRow(
-                        icon = Icons.Outlined.Timer,
-                        title = "Dynamic Island overlay",
-                        subtitle = "Show timer & stopwatch controls over other apps",
-                        checked = settings.theme.dynamicIsland,
-                        isLast = true,
-                        onCheckedChange = { enable ->
-                            if (enable) {
-                                onChange { it.copy(theme = it.theme.copy(dynamicIsland = true)) }
-                                if (!isAccConnected) {
-                                    showAccessibilityPromptDialog = true
-                                }
-                            } else {
-                                onChange { it.copy(theme = it.theme.copy(dynamicIsland = false)) }
-                            }
-                        },
-                    )
-                    AnimatedVisibility(
-                        visible = settings.theme.dynamicIsland,
-                        enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-                        exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
-                    ) {
-                        Column {
-    SettingsNavigateRow(
-                                icon = Icons.Outlined.Timer,
-                                title = "Position calibration",
-                                subtitle = "Fine-tune horizontal & vertical alignment",
-                                onClick = { showCalibrationDialog = true },
-                            )
-                            if (!isAccConnected) {
-    SettingsNavigateRow(
-                                    icon = Icons.Outlined.Timer,
-                                    title = "Enable status bar overlay",
-                                    subtitle = "Draw above system status bars via Accessibility",
-                                    onClick = { showAccessibilityPromptDialog = true },
-                                )
-                            }
-                        }
-                    }
                 }
 
                 SettingsCard(title = "MISCELLANEOUS") {
@@ -474,55 +431,4 @@ fun SettingsScreen(
         }
     }
 
-    if (showCalibrationDialog) {
-        OverlayCalibrationDialog(
-            settings = settings,
-            onDismiss = { showCalibrationDialog = false },
-            onChange = onChange,
-        )
-    }
-
-    if (showAccessibilityPromptDialog) {
-        AlertDialog(
-            onDismissRequest = { showAccessibilityPromptDialog = false },
-            title = { Text("Accessibility service required") },
-            text = {
-                Text(
-                    "Expressive Clock uses Android's AccessibilityService API only to display " +
-                        "active timer countdowns and stopwatch controls over other apps and system bars. " +
-                        "The service does not read screen content, collect personal or sensitive user data, " +
-                        "or share data. If you choose Continue, Android will open Accessibility settings " +
-                        "where you can enable the service. This access is optional and is used for the " +
-                        "Dynamic Island overlay feature.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showAccessibilityPromptDialog = false
-                        runCatching {
-                            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(intent)
-                            Toast.makeText(context, "Tap Expressive Clock and turn on Accessibility.", Toast.LENGTH_LONG).show()
-                        }
-                    },
-                ) {
-                    Text("Continue")
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showAccessibilityPromptDialog = false
-                        onChange { it.copy(theme = it.theme.copy(dynamicIsland = false)) }
-                    },
-                ) {
-                    Text("Not now")
-                }
-            },
-        )
-    }
 }

@@ -9,6 +9,7 @@ import com.dev.expressiveclock.core.Lap
 import com.dev.expressiveclock.core.Stopwatch
 import com.dev.expressiveclock.core.TimerState
 import com.dev.expressiveclock.data.ClockStore
+import com.dev.expressiveclock.service.TimerLiveUpdateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -37,8 +38,9 @@ class ClockActionReceiver : BroadcastReceiver() {
                     ACTION_SW_TOGGLE -> stopwatchToggle(app, store)
                     ACTION_SW_LAP -> stopwatchLap(app, store)
                     ACTION_SW_RESET -> {
+                        TimerLiveUpdateService.stop(app)
                         store.putStopwatch(Stopwatch())
-                        Notifications.hideStopwatch(app)
+                        ClockNotifications.hideStopwatch(app)
                     }
                 }
             } finally {
@@ -90,8 +92,14 @@ class ClockActionReceiver : BroadcastReceiver() {
         } else {
             sw.copy(running = true, startedAtElapsed = now)
         }
+        TimerLiveUpdateService.stopwatch = next
         store.putStopwatch(next)
-        Notifications.showStopwatch(context, next)
+        if (next.running) {
+            TimerLiveUpdateService.startStopwatch(context, next)
+        } else {
+            TimerLiveUpdateService.stop(context)
+        }
+        ClockNotifications.showStopwatch(context, next)
     }
 
     private suspend fun stopwatchLap(context: Context, store: ClockStore) {
@@ -100,8 +108,9 @@ class ClockActionReceiver : BroadcastReceiver() {
         val total = sw.elapsed(SystemClock.elapsedRealtime())
         val previous = sw.laps.firstOrNull()?.total ?: Duration.ZERO
         val next = sw.copy(laps = listOf(Lap(sw.laps.size + 1, total.minus(previous), total)) + sw.laps)
+        TimerLiveUpdateService.stopwatch = next
         store.putStopwatch(next)
-        Notifications.showStopwatch(context, next)
+        ClockNotifications.showStopwatch(context, next)
     }
 
     companion object {

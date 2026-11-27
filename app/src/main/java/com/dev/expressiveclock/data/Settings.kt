@@ -1,6 +1,6 @@
 package com.dev.expressiveclock.data
 
-import com.dev.expressiveclock.alarm.Notifications
+import com.dev.expressiveclock.alarm.ClockNotifications
 import com.dev.expressiveclock.ui.theme.Palette
 import androidx.compose.ui.graphics.Color
 import java.time.DayOfWeek
@@ -12,6 +12,7 @@ data class ClockSettings(
     val theme: ThemeSettings = ThemeSettings(),
     val defaultStartupPage: DefaultStartupPage = DefaultStartupPage.ALARMS,
     val hasCompletedInitialSetup: Boolean = false,
+    val useShortAppName: Boolean = false,
 )
 
 data class AlarmSettings(
@@ -61,7 +62,6 @@ data class ThemeSettings(
     val paletteStyle: String = "TonalSpot",
     val colorSpec: String = "SPEC_2021",
     val contrast: String = "Default",
-    val dynamicIsland: Boolean = false,
     val overlayOffsetX: Int = FACTORY_OVERLAY_OFFSET_X,
     val overlayOffsetY: Int = FACTORY_OVERLAY_OFFSET_Y,
     val overlayWidthOffset: Int = FACTORY_OVERLAY_WIDTH_OFFSET,
@@ -80,9 +80,9 @@ enum class WeekStart(val label: String, val day: DayOfWeek?) {
 }
 
 enum class DefaultStartupPage(val label: String, val tabKey: String) {
-    ALARMS("Alarms", Notifications.TAB_ALARMS),
-    TIMER("Timer", Notifications.TAB_TIMERS),
-    STOPWATCH("Stopwatch", Notifications.TAB_STOPWATCH);
+    ALARMS("Alarms", ClockNotifications.TAB_ALARMS),
+    TIMER("Timer", ClockNotifications.TAB_TIMERS),
+    STOPWATCH("Stopwatch", ClockNotifications.TAB_STOPWATCH);
 
     companion object {
         fun fromName(name: String?): DefaultStartupPage {

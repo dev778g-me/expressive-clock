@@ -8,6 +8,7 @@ import android.os.SystemClock
 import androidx.core.content.getSystemService
 import com.dev.expressiveclock.core.ClockTimer
 import com.dev.expressiveclock.core.TimerState
+import com.dev.expressiveclock.service.TimerLiveUpdateService
 
 object TimerScheduler {
 
@@ -16,22 +17,26 @@ object TimerScheduler {
         val pi = expiryIntent(context)
         am.cancel(pi)
 
-        if (timer == null) {
-            Notifications.hideTimer(context)
+        if (timer == null || timer.state == TimerState.FINISHED) {
+            ClockNotifications.hideTimer(context)
+            TimerLiveUpdateService.stop(context)
             return
         }
         if (timer.state == TimerState.RUNNING) {
             val at = timer.deadlineElapsedMillis
             if (at > SystemClock.elapsedRealtime()) {
                 val inMillis = at - SystemClock.elapsedRealtime()
-                val show = Notifications.openApp(context, Notifications.TAB_TIMERS)
+                val show = ClockNotifications.openApp(context, ClockNotifications.TAB_TIMERS)
                 am.setAlarmClock(
                     AlarmManager.AlarmClockInfo(System.currentTimeMillis() + inMillis, show),
                     pi,
                 )
             }
+            TimerLiveUpdateService.startTimer(context, timer)
+        } else {
+            TimerLiveUpdateService.stop(context)
         }
-        Notifications.showTimer(context, timer)
+        ClockNotifications.showTimer(context, timer)
     }
 
     private fun expiryIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(

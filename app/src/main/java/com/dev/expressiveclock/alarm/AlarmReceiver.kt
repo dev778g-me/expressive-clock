@@ -53,7 +53,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val store = ClockStore(context)
         val timer = store.timerNow() ?: return
         store.putTimer(timer.copy(state = TimerState.FINISHED))
-        Notifications.hideTimer(context)
+        ClockNotifications.hideTimer(context)
         ContextCompat.startForegroundService(
             context,
             Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_START_TIMER),

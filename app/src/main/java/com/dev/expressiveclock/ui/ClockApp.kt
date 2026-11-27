@@ -1,6 +1,8 @@
 package com.dev.expressiveclock.ui
 
 import android.Manifest
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,7 +17,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,8 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.HourglassEmpty
@@ -77,7 +76,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dev.expressiveclock.alarm.Notifications
+import com.dev.expressiveclock.alarm.ClockNotifications
 import com.dev.expressiveclock.core.Alarm
 import com.dev.expressiveclock.core.WorldCity
 import com.dev.expressiveclock.data.DefaultStartupPage
@@ -98,21 +97,13 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.material.icons.filled.AlarmAdd
 import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.HourglassFull
-import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.ui.layout.LookaheadScope
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.dev.expressiveclock.ui.responsive.LocalAppWindowSizeInfo
 import com.dev.expressiveclock.ui.responsive.rememberAppWindowSizeInfo
 
@@ -122,9 +113,9 @@ private val DOCK_CLEARANCE = 20.dp
 private val DOCK_RESERVE = DOCK_HEIGHT + DOCK_CLEARANCE + 12.dp
 
 enum class Tab(val label: String, val icon: ImageVector, val key: String) {
-    ALARMS("Alarms", Icons.Outlined.Alarm, Notifications.TAB_ALARMS),
-    TIMERS("Timers", Icons.Outlined.HourglassEmpty, Notifications.TAB_TIMERS),
-    STOPWATCH("Stopwatch", Icons.Outlined.Timer, Notifications.TAB_STOPWATCH),
+    ALARMS("Alarms", Icons.Outlined.Alarm, ClockNotifications.TAB_ALARMS),
+    TIMERS("Timers", Icons.Outlined.HourglassEmpty, ClockNotifications.TAB_TIMERS),
+    STOPWATCH("Stopwatch", Icons.Outlined.Timer, ClockNotifications.TAB_STOPWATCH),
 }
 
 @Composable
@@ -155,6 +146,17 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
         }
 
         val activeTab = tab ?: startTab?.let { k -> Tab.entries.firstOrNull { it.key == k } } ?: defaultTab
+
+        val context = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(settings.useShortAppName) {
+            val pm = context.packageManager
+            val defaultAlias = ComponentName(context, "com.dev.expressiveclock.LauncherActivity")
+            val shortAlias = ComponentName(context, "com.dev.expressiveclock.LauncherActivityClock")
+            val enableDefault = if (settings.useShortAppName) PackageManager.COMPONENT_ENABLED_STATE_DISABLED else PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            val enableShort = if (settings.useShortAppName) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            pm.setComponentEnabledSetting(defaultAlias, enableDefault, PackageManager.DONT_KILL_APP)
+            pm.setComponentEnabledSetting(shortAlias, enableShort, PackageManager.DONT_KILL_APP)
+        }
 
         var editing by remember { mutableStateOf<Alarm?>(null) }
         var showNewAlarmPicker by remember { mutableStateOf(false) }

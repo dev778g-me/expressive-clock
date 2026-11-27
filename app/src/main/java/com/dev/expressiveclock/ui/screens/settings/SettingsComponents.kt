@@ -90,7 +90,6 @@ import com.dev.expressiveclock.data.FACTORY_OVERLAY_HEIGHT_OFFSET
 import com.dev.expressiveclock.data.FACTORY_OVERLAY_OFFSET_X
 import com.dev.expressiveclock.data.FACTORY_OVERLAY_OFFSET_Y
 import com.dev.expressiveclock.data.FACTORY_OVERLAY_WIDTH_OFFSET
-import com.dev.expressiveclock.overlay.OverlayManager
 import com.dev.expressiveclock.ui.sheets.AlarmSheetShape
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -170,6 +169,8 @@ fun <T> ChoicePickerSheet(
         }
     }
 }
+
+internal enum class SettingsPicker { THEME, SILENCE, SNOOZE, WEEK_START, PRIVACY, PRESETS, STARTUP_PAGE }
 
 internal enum class SettingsCategory(val title: String, val subtitle: String, val icon: ImageVector) {
     APPEARANCE("Appearance", "Theme, colours and display", Icons.Outlined.Palette),
@@ -262,147 +263,6 @@ internal fun CalibrationControlRow(
         }
     }
 }
-
-@Composable
-internal fun OverlayCalibrationDialog(
-    settings: ClockSettings,
-    onDismiss: () -> Unit,
-    onChange: ((ClockSettings) -> ClockSettings) -> Unit,
-) {
-    val context = LocalContext.current
-    var offsetX by remember { mutableFloatStateOf(settings.theme.overlayOffsetX.toFloat()) }
-    var offsetY by remember { mutableFloatStateOf(settings.theme.overlayOffsetY.toFloat()) }
-    var widthOffset by remember { mutableFloatStateOf(settings.theme.overlayWidthOffset.toFloat()) }
-    var heightOffset by remember { mutableFloatStateOf(settings.theme.overlayHeightOffset.toFloat()) }
-
-    LaunchedEffect(Unit) {
-        OverlayManager.showCalibrationPreview(context, settings)
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            OverlayManager.hideCalibrationPreview()
-        }
-    }
-
-    val updateSettingsAndPreview = { newX: Int, newY: Int, newW: Int, newH: Int ->
-        val updated = settings.copy(
-            theme = settings.theme.copy(
-                overlayOffsetX = newX,
-                overlayOffsetY = newY,
-                overlayWidthOffset = newW,
-                overlayHeightOffset = newH,
-            )
-        )
-        onChange { updated }
-        OverlayManager.updateCalibrationPreview(updated)
-    }
-
-    val relX = (offsetX - FACTORY_OVERLAY_OFFSET_X).roundToInt()
-    val relY = (offsetY - FACTORY_OVERLAY_OFFSET_Y).roundToInt()
-    val relW = (widthOffset - FACTORY_OVERLAY_WIDTH_OFFSET).roundToInt()
-    val relH = (heightOffset - FACTORY_OVERLAY_HEIGHT_OFFSET).roundToInt()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Overlay position & size calibration") },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    updateSettingsAndPreview(
-                        offsetX.roundToInt(),
-                        offsetY.roundToInt(),
-                        widthOffset.roundToInt(),
-                        heightOffset.roundToInt(),
-                    )
-                    onDismiss()
-                },
-            ) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    offsetX = FACTORY_OVERLAY_OFFSET_X.toFloat()
-                    offsetY = FACTORY_OVERLAY_OFFSET_Y.toFloat()
-                    widthOffset = FACTORY_OVERLAY_WIDTH_OFFSET.toFloat()
-                    heightOffset = FACTORY_OVERLAY_HEIGHT_OFFSET.toFloat()
-                    updateSettingsAndPreview(
-                        FACTORY_OVERLAY_OFFSET_X,
-                        FACTORY_OVERLAY_OFFSET_Y,
-                        FACTORY_OVERLAY_WIDTH_OFFSET,
-                        FACTORY_OVERLAY_HEIGHT_OFFSET,
-                    )
-                },
-            ) {
-                Text("Reset")
-            }
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(
-                    "Fine-tune position and size if the capsule does not line up with your camera cutout.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-
-                CalibrationControlRow(
-                    label = "Horizontal offset",
-                    valueDp = relX,
-                    minValue = -50f,
-                    maxValue = 50f,
-                    leftIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    rightIcon = Icons.AutoMirrored.Rounded.ArrowForward,
-                    onValueChange = { rel ->
-                        offsetX = FACTORY_OVERLAY_OFFSET_X + rel
-                        updateSettingsAndPreview(offsetX.roundToInt(), offsetY.roundToInt(), widthOffset.roundToInt(), heightOffset.roundToInt())
-                    },
-                )
-
-                CalibrationControlRow(
-                    label = "Vertical offset",
-                    valueDp = relY,
-                    minValue = -30f,
-                    maxValue = 30f,
-                    leftIcon = Icons.Rounded.ArrowUpward,
-                    rightIcon = Icons.Rounded.ArrowDownward,
-                    onValueChange = { rel ->
-                        offsetY = FACTORY_OVERLAY_OFFSET_Y + rel
-                        updateSettingsAndPreview(offsetX.roundToInt(), offsetY.roundToInt(), widthOffset.roundToInt(), heightOffset.roundToInt())
-                    },
-                )
-
-                CalibrationControlRow(
-                    label = "Capsule width",
-                    valueDp = relW,
-                    minValue = -60f,
-                    maxValue = 60f,
-                    leftIcon = Icons.Rounded.Compress,
-                    rightIcon = Icons.Rounded.Expand,
-                    onValueChange = { rel ->
-                        widthOffset = FACTORY_OVERLAY_WIDTH_OFFSET + rel
-                        updateSettingsAndPreview(offsetX.roundToInt(), offsetY.roundToInt(), widthOffset.roundToInt(), heightOffset.roundToInt())
-                    },
-                )
-
-                CalibrationControlRow(
-                    label = "Capsule height",
-                    valueDp = relH,
-                    minValue = -20f,
-                    maxValue = 20f,
-                    leftIcon = Icons.Rounded.Compress,
-                    rightIcon = Icons.Rounded.Expand,
-                    onValueChange = { rel ->
-                        heightOffset = FACTORY_OVERLAY_HEIGHT_OFFSET + rel
-                        updateSettingsAndPreview(offsetX.roundToInt(), offsetY.roundToInt(), widthOffset.roundToInt(), heightOffset.roundToInt())
-                    },
-                )
-            }
-        },
-    )
-}
-
-internal enum class SettingsPicker { THEME, SILENCE, SNOOZE, WEEK_START, PRIVACY, PRESETS, STARTUP_PAGE }
 
 @Composable
 internal fun DefaultStartupPageDialog(

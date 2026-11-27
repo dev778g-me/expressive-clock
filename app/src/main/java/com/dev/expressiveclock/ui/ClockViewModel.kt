@@ -13,7 +13,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.expressiveclock.alarm.AlarmScheduler
 import com.dev.expressiveclock.alarm.AlarmService
-import com.dev.expressiveclock.alarm.Notifications
+import com.dev.expressiveclock.alarm.ClockNotifications
 import com.dev.expressiveclock.alarm.TimerScheduler
 import com.dev.expressiveclock.core.Alarm
 import com.dev.expressiveclock.core.ClockTimer
@@ -23,6 +23,7 @@ import com.dev.expressiveclock.core.TimerState
 import com.dev.expressiveclock.core.WorldCity
 import com.dev.expressiveclock.data.ClockSettings
 import com.dev.expressiveclock.data.ClockStore
+import com.dev.expressiveclock.service.TimerLiveUpdateService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -93,7 +94,7 @@ class ClockViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
-            Notifications.ensureChannels(ctx)
+            ClockNotifications.ensureChannels(ctx)
             AlarmScheduler.scheduleAll(ctx, store.alarmsNow())
         }
     }
@@ -258,8 +259,14 @@ class ClockViewModel(app: Application) : AndroidViewModel(app) {
         }
         _stopwatch.value = next
         viewModelScope.launch {
+            TimerLiveUpdateService.stopwatch = next
+            if (next.running) {
+                TimerLiveUpdateService.startStopwatch(ctx, next)
+            } else {
+                TimerLiveUpdateService.stop(ctx)
+            }
             store.putStopwatch(next)
-            Notifications.showStopwatch(ctx, next)
+            ClockNotifications.showStopwatch(ctx, next)
         }
     }
 
@@ -271,8 +278,9 @@ class ClockViewModel(app: Application) : AndroidViewModel(app) {
         val next = sw.copy(laps = listOf(Lap(sw.laps.size + 1, total.minus(previous), total)) + sw.laps)
         _stopwatch.value = next
         viewModelScope.launch {
+            TimerLiveUpdateService.stopwatch = next
             store.putStopwatch(next)
-            Notifications.showStopwatch(ctx, next)
+            ClockNotifications.showStopwatch(ctx, next)
         }
     }
 
@@ -280,8 +288,9 @@ class ClockViewModel(app: Application) : AndroidViewModel(app) {
         val next = Stopwatch()
         _stopwatch.value = next
         viewModelScope.launch {
+            TimerLiveUpdateService.stop(ctx)
             store.putStopwatch(next)
-            Notifications.hideStopwatch(ctx)
+            ClockNotifications.hideStopwatch(ctx)
         }
     }
 

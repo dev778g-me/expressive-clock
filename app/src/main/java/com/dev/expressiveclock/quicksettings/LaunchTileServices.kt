@@ -6,7 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.dev.expressiveclock.MainActivity
-import com.dev.expressiveclock.alarm.Notifications
+import com.dev.expressiveclock.alarm.ClockNotifications
 
 abstract class LaunchTileService(private val tab: String) : TileService() {
     override fun onStartListening() {
@@ -21,7 +21,7 @@ abstract class LaunchTileService(private val tab: String) : TileService() {
         super.onClick()
         val intent = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .putExtra(Notifications.EXTRA_TAB, tab)
+            .putExtra(ClockNotifications.EXTRA_TAB, tab)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val pending = PendingIntent.getActivity(
@@ -38,6 +38,6 @@ abstract class LaunchTileService(private val tab: String) : TileService() {
     }
 }
 
-class AlarmTileService : LaunchTileService(Notifications.TAB_ALARMS)
-class TimerTileService : LaunchTileService(Notifications.TAB_TIMERS)
-class StopwatchTileService : LaunchTileService(Notifications.TAB_STOPWATCH)
+class AlarmTileService : LaunchTileService(ClockNotifications.TAB_ALARMS)
+class TimerTileService : LaunchTileService(ClockNotifications.TAB_TIMERS)
+class StopwatchTileService : LaunchTileService(ClockNotifications.TAB_STOPWATCH)

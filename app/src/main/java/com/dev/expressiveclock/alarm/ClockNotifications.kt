@@ -1,5 +1,6 @@
 package com.dev.expressiveclock.alarm
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -17,7 +18,7 @@ import com.dev.expressiveclock.core.Stopwatch
 import com.dev.expressiveclock.core.TimerState
 import com.dev.expressiveclock.core.clockFormat
 
-object Notifications {
+object ClockNotifications {
 
     const val CHANNEL_ALARM = "alarm"
     const val CHANNEL_TIMER = "timer"
@@ -28,7 +29,6 @@ object Notifications {
     const val ID_STOPWATCH = 3
 
     fun ensureChannels(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService<NotificationManager>() ?: return
 
         nm.createNotificationChannel(
@@ -54,42 +54,129 @@ object Notifications {
         )
     }
 
-    fun showTimer(context: Context, timer: ClockTimer) {
+    fun showTimer(context: Context, timer: ClockTimer) : Notification {
+        val remaining = timer.remaining(SystemClock.elapsedRealtime())
+        if (remaining.toMillis() <= 0) {
+            hideTimer(context)
+            return Notification.Builder(context, CHANNEL_TIMER).setSmallIcon(R.drawable.ic_stat_timer).build()
+        }
         val running = timer.state == TimerState.RUNNING
+        val title = timer.label.ifBlank { "Timer" }
+        val toggleLabel = if (running) "Pause" else "Resume"
+        val pausedText = "Paused · ${remaining.clockFormat()}"
+        val whenMillis = System.currentTimeMillis() + remaining.toMillis()
+
+        val toggle = broadcast(context, ClockActionReceiver.ACTION_TIMER_TOGGLE, 20)
+        val add = broadcast(context, ClockActionReceiver.ACTION_TIMER_ADD, 21)
+        val cancel = broadcast(context, ClockActionReceiver.ACTION_TIMER_CANCEL, 22)
+
+        // if a16
+        if (Build.VERSION.SDK_INT >= 36) {
+            val b = Notification.Builder(context, CHANNEL_TIMER)
+                .setSmallIcon(R.drawable.ic_stat_timer)
+                .setContentTitle(title)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(openApp(context, TAB_TIMERS))
+                .setRequestPromotedOngoing(running)
+                .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, toggleLabel, toggle).build())
+                .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, "+1 min", add).build())
+                .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, "Cancel", cancel).build())
+
+            if (running) {
+                b.setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setWhen(whenMillis)
+                    .setShowWhen(true)
+                    .setShortCriticalText(remaining.clockFormat())
+            } else {
+                b.setUsesChronometer(false)
+                    .setShowWhen(false)
+                    .setContentText(pausedText)
+            }
+            post(context, ID_TIMER, b.build())
+            return b.notification
+        }
+
+        // if below a16
         val b = NotificationCompat.Builder(context, CHANNEL_TIMER)
             .setSmallIcon(R.drawable.ic_stat_timer)
-            .setContentTitle(timer.label.ifBlank { "Timer" })
+            .setContentTitle(title)
             .setOngoing(true)
             .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(context, TAB_TIMERS))
-            .addAction(
-                0,
-                if (running) "Pause" else "Resume",
-                broadcast(context, ClockActionReceiver.ACTION_TIMER_TOGGLE, 20),
-            )
-            .addAction(0, "+1 min", broadcast(context, ClockActionReceiver.ACTION_TIMER_ADD, 21))
-            .addAction(0, "Cancel", broadcast(context, ClockActionReceiver.ACTION_TIMER_CANCEL, 22))
+            .addAction(0, toggleLabel, toggle)
+            .addAction(0, "+1 min", add)
+            .addAction(0, "Cancel", cancel)
 
         if (running) {
             b.setUsesChronometer(true)
                 .setChronometerCountDown(true)
-                .setWhen(System.currentTimeMillis() + timer.remaining(SystemClock.elapsedRealtime()).toMillis())
+                .setWhen(whenMillis)
                 .setShowWhen(true)
         } else {
             b.setUsesChronometer(false)
                 .setShowWhen(false)
-                .setContentText("Paused · ${timer.pausedRemaining.clockFormat()}")
+                .setContentText(pausedText)
         }
         post(context, ID_TIMER, b.build())
+        return b.notification
     }
-
     fun hideTimer(context: Context) {
         NotificationManagerCompat.from(context).cancel(ID_TIMER)
     }
 
-    fun showStopwatch(context: Context, sw: Stopwatch) {
+    fun showStopwatch(context: Context, sw: Stopwatch) : Notification {
+        val elapsed = sw.elapsed(SystemClock.elapsedRealtime())
+
+        if (Build.VERSION.SDK_INT >= 36) {
+            val b = Notification.Builder(context, CHANNEL_STOPWATCH)
+                .setSmallIcon(R.drawable.ic_stat_stopwatch)
+                .setContentTitle("Stopwatch")
+                .setOngoing(true)
+                .setFlag(Notification.FLAG_ONGOING_EVENT, true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(openApp(context, TAB_STOPWATCH))
+                .setRequestPromotedOngoing(sw.running)
+                .setShortCriticalText(if (sw.running) elapsed.clockFormat(withHours = true) else "Paused")
+                .addAction(
+                    Notification.Action.Builder(
+                        R.drawable.ic_stat_stopwatch,
+                        if (sw.running) "Stop" else "Start",
+                        broadcast(context, ClockActionReceiver.ACTION_SW_TOGGLE, 30),
+                    ).build()
+                )
+                .addAction(
+                    Notification.Action.Builder(
+                        R.drawable.ic_stat_stopwatch,
+                        if (sw.running) "Lap" else "Reset",
+                        broadcast(
+                            context,
+                            if (sw.running) ClockActionReceiver.ACTION_SW_LAP else ClockActionReceiver.ACTION_SW_RESET,
+                            31,
+                        ),
+                    ).build()
+                )
+
+            if (sw.running) {
+                b.setUsesChronometer(true)
+                    .setWhen(System.currentTimeMillis() - elapsed.toMillis())
+                    .setShowWhen(true)
+            } else {
+                b.setUsesChronometer(false)
+                    .setShowWhen(false)
+                    .setContentText(sw.accumulated.clockFormat(withHours = true))
+            }
+            val n = b.build()
+            post(context, ID_STOPWATCH, n)
+            return n
+        }
+
         val b = NotificationCompat.Builder(context, CHANNEL_STOPWATCH)
             .setSmallIcon(R.drawable.ic_stat_stopwatch)
             .setContentTitle("Stopwatch")
@@ -121,7 +208,9 @@ object Notifications {
                 .setShowWhen(false)
                 .setContentText(sw.accumulated.clockFormat(withHours = true))
         }
-        post(context, ID_STOPWATCH, b.build())
+        val n = b.build()
+        post(context, ID_STOPWATCH, n)
+        return n
     }
 
     fun hideStopwatch(context: Context) {
