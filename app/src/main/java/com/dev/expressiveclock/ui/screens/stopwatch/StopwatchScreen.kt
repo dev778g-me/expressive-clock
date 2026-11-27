@@ -236,7 +236,7 @@ fun StopwatchScreen(
                 bottom = effectiveBottomPadding,
             ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "face") {
                 Box(
