@@ -48,6 +48,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -102,6 +106,7 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.text.font.FontWeight
 import com.dev.expressiveclock.ui.responsive.LocalAppWindowSizeInfo
@@ -279,12 +284,18 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                     TopAppBar(
                         title = {},
                         actions = {
-                            IconButton(onClick = ::openSettings) {
-                                Icon(
-                                    Icons.Outlined.Settings,
-                                    contentDescription = "Settings",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
+                            TooltipBox(
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(positioning = TooltipAnchorPosition.Left),
+                                tooltip = { PlainTooltip { Text("Settings") } },
+                                state = rememberTooltipState(),
+                            ) {
+                                IconButton(onClick = ::openSettings) {
+                                    Icon(
+                                        Icons.Outlined.Settings,
+                                        contentDescription = "Settings",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -468,10 +479,16 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        FloatingToolbarDefaults.VibrantFloatingActionButton(
-                            onClick = { if (showAdd) showNewAlarmPicker = true },
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                            tooltip = { PlainTooltip { Text("Add alarm") } },
+                            state = rememberTooltipState(),
                         ) {
-                            Icon(Icons.Filled.Add, contentDescription = "Add alarm")
+                            FloatingToolbarDefaults.VibrantFloatingActionButton(
+                                onClick = { if (showAdd) showNewAlarmPicker = true },
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = "Add alarm")
+                            }
                         }
                     }
                 }
@@ -572,6 +589,11 @@ private fun RowScope.FloatingToolbarNavItem(
         rotation.snapTo(0f)
     }
 
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(tab.label) } },
+        state = rememberTooltipState(),
+    ) {
     ToggleButton(
         checked = selected,
         shapes = ToggleButtonShapes(
@@ -631,5 +653,6 @@ private fun RowScope.FloatingToolbarNavItem(
                 )
             }
         }
+    }
     }
 }
