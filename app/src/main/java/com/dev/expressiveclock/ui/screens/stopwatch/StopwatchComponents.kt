@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -192,7 +193,7 @@ internal fun ExpandedStopwatch(
                     Column(
                         Modifier
                             .fillMaxSize()
-                            .padding(top = buttonHeight * 3 + 26.dp)
+                            .padding(top = (maxHeight + buttonHeight * 3 + 16.dp) / 2 + 26.dp)
                             .graphicsLayer { alpha = controlsExpansion.coerceIn(0f, 1f) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -298,7 +299,8 @@ internal fun ExpandedStopwatchControls(
                             container = if (slot == "lap") MaterialTheme.colorScheme.surfaceContainerHighest
                                 else MaterialTheme.colorScheme.tertiaryContainer,
                             content = if (slot == "lap") MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.onTertiaryContainer,
+                                else MaterialTheme.colorScheme.onSurface,
+                            outlined = slot == "reset",
                             height = animatedHeight.toDp(), compact = true, glow = false,
                         )
                     }
@@ -307,11 +309,13 @@ internal fun ExpandedStopwatchControls(
         } else emptyList()
         layout(width, height) {
             val x = (width - animatedWidth) / 2
+            val expandedGroupHeight = 3 * activeHeight + 2 * gap
+            val expandedGroupStart = ((height - expandedGroupHeight) / 2f).coerceAtLeast(0f)
             satellites.forEachIndexed { index, button ->
-                val targetY = (index + 1) * (activeHeight + gap)
+                val targetY = expandedGroupStart + (index + 1) * (activeHeight + gap)
                 button.placeRelative(x, (restingY + (targetY - restingY) * expansion).roundToInt())
             }
-            main.placeRelative(x, (restingY * (1f - expansion)).roundToInt())
+            main.placeRelative(x, (restingY + (expandedGroupStart - restingY) * expansion).roundToInt())
         }
     }
 }
@@ -396,7 +400,7 @@ internal fun StopwatchFace(elapsedMillis: Long, running: Boolean, onToggle: () -
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
                 Row(
-                   modifier = Modifier.fillMaxWidth(),
+                   modifier = Modifier.fillMaxWidth().animateContentSize(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 ) {
@@ -405,12 +409,20 @@ internal fun StopwatchFace(elapsedMillis: Long, running: Boolean, onToggle: () -
                         fontFamily = ClockFace.family(opticalSize = 34f, width = 100f, weight = 500, roundness = ClockFace.ROUNDED),
                         fontSize = 64.sp,
                         color = MaterialTheme.colorScheme.onSurface,
+                        style = androidx.compose.ui.text.TextStyle(
+                            textMotion = TextMotion.Animated,
+                            fontFeatureSettings = "tnum",
+                        ),
                     )
                     Text(
                         text = "%02d.%02d".format(seconds, hundredths),
                         fontFamily = ClockFace.family(opticalSize = 34f, width = 100f, weight = 500, roundness = ClockFace.ROUNDED),
                         fontSize = 64.sp,
                         color = MaterialTheme.colorScheme.primary,
+                        style = androidx.compose.ui.text.TextStyle(
+                            textMotion = TextMotion.Animated,
+                            fontFeatureSettings = "tnum",
+                        ),
                     )
                 }
 
@@ -486,25 +498,7 @@ internal fun StopwatchFace(elapsedMillis: Long, running: Boolean, onToggle: () -
                 }
             }
 
-//            val arcRadius = radius - 42.dp.toPx()
-//            val segments = 120
-//            val segAngle = 360f / segments
-//            for (s in 0 until segments) {
-//                val segProgress = s / segments.toFloat()
-//                val passed = segProgress <= positiveTurns + 0.001f
-//                val diff = if (passed) (positiveTurns - segProgress) else 1f
-//                val t = (diff / 0.5f).coerceIn(0f, 1f)
-//                val segColor = lerp(primary, surfaceVariant, t)
-//                drawArc(
-//                    color = segColor,
-//                    startAngle = -90f + s * segAngle,
-//                    sweepAngle = segAngle,
-//                    useCenter = false,
-//                    style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-//                    topLeft = Offset(center.x - arcRadius, center.y - arcRadius),
-//                    size = Size(arcRadius * 2, arcRadius * 2),
-//                )
-           // }
+
 
             val handLength = radius - 54.dp.toPx()
             val handAngle = secondAngle - Math.PI.toFloat() / 2f
