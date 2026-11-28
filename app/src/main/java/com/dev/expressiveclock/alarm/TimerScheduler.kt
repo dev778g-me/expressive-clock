@@ -34,7 +34,9 @@ object TimerScheduler {
             }
             TimerLiveUpdateService.startTimer(context, timer)
         } else {
-            TimerLiveUpdateService.stop(context)
+            // Paused: keep the service alive so the notification survives; it posts the
+            // paused state and waits for resume without refreshing.
+            TimerLiveUpdateService.startTimer(context, timer)
         }
         ClockNotifications.showTimer(context, timer)
     }

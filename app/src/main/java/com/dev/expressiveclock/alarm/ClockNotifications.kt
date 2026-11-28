@@ -70,17 +70,21 @@ object ClockNotifications {
         val add = broadcast(context, ClockActionReceiver.ACTION_TIMER_ADD, 21)
         val cancel = broadcast(context, ClockActionReceiver.ACTION_TIMER_CANCEL, 22)
 
+        val totalMs = timer.total.toMillis().coerceAtLeast(1).toInt()
+        val remainingMs = remaining.toMillis().coerceIn(0, totalMs.toLong()).toInt()
+        val progressPercent = (remainingMs * 100 / totalMs).coerceIn(0, 100)
+
         // if a16
         if (Build.VERSION.SDK_INT >= 36) {
             val b = Notification.Builder(context, CHANNEL_TIMER)
-                .setSmallIcon(R.drawable.ic_stat_timer)
+                .setSmallIcon(if (running)R.drawable.ic_stat_timer else R.drawable.timer_pause)
                 .setContentTitle(title)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openApp(context, TAB_TIMERS))
-                .setRequestPromotedOngoing(running)
+                .setRequestPromotedOngoing(true)
                 .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, toggleLabel, toggle).build())
                 .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, "+1 min", add).build())
                 .addAction(Notification.Action.Builder(R.drawable.ic_stat_timer, "Cancel", cancel).build())
@@ -102,7 +106,7 @@ object ClockNotifications {
 
         // if below a16
         val b = NotificationCompat.Builder(context, CHANNEL_TIMER)
-            .setSmallIcon(R.drawable.ic_stat_timer)
+            .setSmallIcon(if (running) R.drawable.ic_stat_timer else R.drawable.timer_pause)
             .setContentTitle(title)
             .setOngoing(true)
             .setSilent(true)
@@ -136,24 +140,24 @@ object ClockNotifications {
 
         if (Build.VERSION.SDK_INT >= 36) {
             val b = Notification.Builder(context, CHANNEL_STOPWATCH)
-                .setSmallIcon(R.drawable.ic_stat_stopwatch)
+                .setSmallIcon(if (sw.running) R.drawable.stopwatch else R.drawable.stopwatch_pause)
                 .setContentTitle("Stopwatch")
                 .setOngoing(true)
                 .setFlag(Notification.FLAG_ONGOING_EVENT, true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openApp(context, TAB_STOPWATCH))
-                .setRequestPromotedOngoing(sw.running)
+                .setRequestPromotedOngoing(true)
                 .setShortCriticalText(if (sw.running) elapsed.clockFormat(withHours = true) else "Paused")
                 .addAction(
                     Notification.Action.Builder(
-                        R.drawable.ic_stat_stopwatch,
-                        if (sw.running) "Stop" else "Start",
+                        R.drawable.stopwatch,
+                        if (sw.running) "Pause" else "Start",
                         broadcast(context, ClockActionReceiver.ACTION_SW_TOGGLE, 30),
                     ).build()
                 )
                 .addAction(
                     Notification.Action.Builder(
-                        R.drawable.ic_stat_stopwatch,
+                        R.drawable.stopwatch,
                         if (sw.running) "Lap" else "Reset",
                         broadcast(
                             context,
@@ -178,7 +182,7 @@ object ClockNotifications {
         }
 
         val b = NotificationCompat.Builder(context, CHANNEL_STOPWATCH)
-            .setSmallIcon(R.drawable.ic_stat_stopwatch)
+            .setSmallIcon(if (sw.running) R.drawable.stopwatch else R.drawable.stopwatch_pause)
             .setContentTitle("Stopwatch")
             .setOngoing(true)
             .setSilent(true)

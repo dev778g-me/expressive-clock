@@ -263,7 +263,8 @@ class ClockViewModel(app: Application) : AndroidViewModel(app) {
             if (next.running) {
                 TimerLiveUpdateService.startStopwatch(ctx, next)
             } else {
-                TimerLiveUpdateService.stop(ctx)
+                // Keep service alive so the notification stays promoted; it idles while paused.
+                TimerLiveUpdateService.startStopwatch(ctx, next)
             }
             store.putStopwatch(next)
             ClockNotifications.showStopwatch(ctx, next)

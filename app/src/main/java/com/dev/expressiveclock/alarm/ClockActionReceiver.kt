@@ -97,7 +97,7 @@ class ClockActionReceiver : BroadcastReceiver() {
         if (next.running) {
             TimerLiveUpdateService.startStopwatch(context, next)
         } else {
-            TimerLiveUpdateService.stop(context)
+            TimerLiveUpdateService.startStopwatch(context, next)
         }
         ClockNotifications.showStopwatch(context, next)
     }

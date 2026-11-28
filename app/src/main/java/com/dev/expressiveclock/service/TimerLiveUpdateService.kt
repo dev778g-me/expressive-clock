@@ -36,11 +36,11 @@ class TimerLiveUpdateService : Service() {
         val running = when (mode) {
             MODE_TIMER -> {
                 val t = Companion.timer
-                t != null && t.state == TimerState.RUNNING
+                t != null && t.state != TimerState.FINISHED
             }
             MODE_STOPWATCH -> {
                 val s = Companion.stopwatch
-                s != null && s.running
+                s != null
             }
             else -> false
         }
@@ -65,17 +65,28 @@ class TimerLiveUpdateService : Service() {
                 if (!isRunning) break
                 val n = if (mode == MODE_TIMER) {
                     val t = Companion.timer
-                    if (t == null || t.state != TimerState.RUNNING) break
-                    val remainingMs = t.remaining(SystemClock.elapsedRealtime()).toMillis()
-                    if (remainingMs <= 0) {
+                    if (t == null || t.state == TimerState.FINISHED) {
                         ClockNotifications.hideTimer(this@TimerLiveUpdateService)
                         break
                     }
-                    ClockNotifications.showTimer(this@TimerLiveUpdateService, t)
+                    if (t.state != TimerState.RUNNING) {
+                        // Paused: keep service alive, no refresh needed.
+                        null
+                    } else {
+                        val remainingMs = t.remaining(SystemClock.elapsedRealtime()).toMillis()
+                        if (remainingMs <= 0) {
+                            ClockNotifications.hideTimer(this@TimerLiveUpdateService)
+                            break
+                        }
+                        ClockNotifications.showTimer(this@TimerLiveUpdateService, t)
+                    }
                 } else {
-                    val s = Companion.stopwatch
-                    if (s == null || !s.running) break
-                    ClockNotifications.showStopwatch(this@TimerLiveUpdateService, s)
+                    val s = stopwatch ?: break
+                    if (s.running) {
+                        ClockNotifications.showStopwatch(this@TimerLiveUpdateService, s)
+                    } else {
+
+                    }
                 }
             }
             stopSelf()
