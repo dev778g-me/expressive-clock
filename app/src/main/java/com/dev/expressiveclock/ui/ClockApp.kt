@@ -260,6 +260,7 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                                 alpha = 1f - 0.06f * p
                             },
                     ) {
+            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
                 Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
@@ -281,8 +282,13 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                         )
                     }
                 } else {
-                    TopAppBar(
-                        title = {},
+                    AnimatedTopAppBar(
+                        title = when (activeTab) {
+                            Tab.ALARMS -> "Alarms"
+                            Tab.TIMERS -> "Timers"
+                            Tab.STOPWATCH -> "Stopwatch"
+                        },
+                        scrollBehavior = scrollBehavior,
                         actions = {
                             TooltipBox(
                                 positionProvider = TooltipDefaults.rememberTooltipPositionProvider(positioning = TooltipAnchorPosition.Left),
@@ -298,9 +304,6 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                                 }
                             }
                         },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent,
-                        ),
                     )
                 }
             },
@@ -384,6 +387,7 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                                     )
                             },
                             contentPadding = body,
+                            scrollBehavior = scrollBehavior,
                         )
                     }
 
@@ -417,6 +421,7 @@ fun ClockApp(startTab: String? = null, vm: ClockViewModel = viewModel()) {
                             onLap = { vm.lap() },
                             onReset = { vm.resetStopwatch() },
                             contentPadding = edgeToEdge,
+                            scrollBehavior = scrollBehavior,
                         )
                     }
                 }
