@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dev.expressiveclock.data.ClockSettings
@@ -65,7 +66,10 @@ class AlarmRingActivity : ComponentActivity() {
             val settings by store.settings
                 .collectAsStateWithLifecycle(initialValue = ClockSettings())
             ClockTheme(settings.theme) {
-                Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxSize()
+                ) {
                     Ringing(
                         label = label,
                         snoozeMinutes = settings.alarms.snoozeMinutes,
@@ -105,6 +109,14 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun RingingPrevew() {
+    Ringing(label = "wake up", snoozeMinutes = 20, onSnooze = {}) {
+
+    }
+}
 @Composable
 private fun Ringing(
     label: String,
@@ -124,7 +136,9 @@ private fun Ringing(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 40.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

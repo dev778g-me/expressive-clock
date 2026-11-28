@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Snooze
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -58,6 +59,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -146,7 +148,7 @@ fun SettingsScreen(
         ) {
             val category: SettingsCategory? = null
                 SettingsCard(title = "Appearance") {
-                    val toggleINterrac = remember { MutableInteractionSource() }
+                    val toggleInteractions = remember { DarkMode.entries.map { MutableInteractionSource() } }
 
                     ListItem(
                         modifier = Modifier
@@ -167,17 +169,27 @@ fun SettingsScreen(
                         supportingContent = {
                             ButtonGroup(
                               modifier = Modifier  .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 overflowIndicator = {}
                             ) {
 
                                 DarkMode.entries.forEachIndexed { index, mode ->
                                    val selected = settings.theme.darkMode == mode
+                                    val toggleInteraction = toggleInteractions[index]
                                     customItem(menuContent = {}, buttonGroupContent = {
                                         ToggleButton(
-                                            interactionSource = toggleINterrac,
+                                            shapes = when (index) {
+                                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                                DarkMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                            },
+                                            colors = ToggleButtonDefaults.colors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                                            ),
+                                            interactionSource = toggleInteraction,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .animateWidth(toggleINterrac),
+                                                .animateWidth(toggleInteraction),
                                             checked = selected,
                                             onCheckedChange = {
                                                 onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
@@ -186,35 +198,10 @@ fun SettingsScreen(
                                             Text(mode.label)
                                         }
                                     })
-//                                    toggleableItem(
-//                                        checked = selected,
-//                                        onCheckedChange = {
-//                                            onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
-//                                        },
-//                                        label = mode.label
-//                                    )
+//
                                 }
                                 }
-//                            SingleChoiceSegmentedButtonRow(
-//                                modifier = Modifier
-//                                    .fillMaxWidth()
-//                                    .padding(top = 4.dp),
-//                            ) {
-//                                DarkMode.entries.forEachIndexed { index, mode ->
-//                                    SegmentedButton(
-//                                        selected = settings.theme.darkMode == mode,
-//                                        onClick = {
-//                                            onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
-//                                        },
-//                                        shape = SegmentedButtonDefaults.itemShape(
-//                                            index = index,
-//                                            count = DarkMode.entries.size,
-//                                        ),
-//                                    ) {
-//                                        Text(mode.label, style = MaterialTheme.typography.labelMedium)
-//                                    }
-//                                }
-//                            }
+//
                         },
                     ) {
                         Text("Theme")

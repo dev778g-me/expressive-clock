@@ -22,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,7 +130,7 @@ fun WidePill(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f),
+    container: Color = MaterialTheme.colorScheme.primaryContainer,
     content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     icon: ImageVector? = null,
     outlined: Boolean = false,
@@ -139,43 +142,67 @@ fun WidePill(
     glow: Boolean = true,
     shape: Shape = CircleShape,
 ) {
-    Box(
-        modifier = modifier
-            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-            .height(height)
-            .clickable(onClick = onClick)
-            .clip(shape)
-            .glass(
-                shape,
-                if (outlined) MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)
-                else container.copy(alpha = .40f),
-                .86f,
-                shadowElevation = if (glow) 18.dp else 0.dp,
+    Button(
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        modifier = modifier.height(height).fillMaxWidth(),
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes()
+    ){
+        if (icon != null) {
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(if (compact) 24.dp else 34.dp),
+                tint = content,
             )
-            .padding(horizontal = contentPaddingH),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.graphicsLayer { alpha = contentAlpha },
-        ) {
-            if (icon != null) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(if (compact) 22.dp else 30.dp),
-                    tint = content,
-                )
-                if (text.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 14.dp))
-            }
-            if (text.isNotEmpty()) {
-                Text(
-                    text,
-                    style = if (compact) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized,
-                    color = content,
-                    maxLines = 1,
-                )
-            }
+            if (text.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
+        }
+        if (text.isNotEmpty()) {
+            Text(
+                text,
+                style = if (compact) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized,
+                color = content,
+                maxLines = 1,
+            )
         }
     }
+//    Box(
+//        modifier = modifier
+//            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+//            .height(height)
+//            .clickable(onClick = onClick)
+//            .clip(shape)
+//            .glass(
+//                shape,
+//                if (outlined) MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)
+//                else container.copy(alpha = .40f),
+//                .86f,
+//                shadowElevation = if (glow) 18.dp else 0.dp,
+//            )
+//            .padding(horizontal = contentPaddingH),
+//        contentAlignment = Alignment.Center,
+//    ) {
+//        Row(
+//            verticalAlignment = Alignment.CenterVertically,
+//            modifier = Modifier.graphicsLayer { alpha = contentAlpha },
+//        ) {
+//            if (icon != null) {
+//                Icon(
+//                    icon,
+//                    contentDescription = null,
+//                    modifier = Modifier.size(if (compact) 22.dp else 30.dp),
+//                    tint = content,
+//                )
+//                if (text.isNotEmpty()) Spacer(Modifier.width(if (compact) 8.dp else 14.dp))
+//            }
+//            if (text.isNotEmpty()) {
+//                Text(
+//                    text,
+//                    style = if (compact) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized,
+//                    color = content,
+//                    maxLines = 1,
+//                )
+//            }
+//        }
+//    }
 }
