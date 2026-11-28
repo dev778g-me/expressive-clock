@@ -15,6 +15,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Home
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.Snooze
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -55,6 +57,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -120,7 +123,7 @@ fun SettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            Icons.Outlined.ArrowBack,
+                            Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = "Back",
                         )
                     }
@@ -143,6 +146,8 @@ fun SettingsScreen(
         ) {
             val category: SettingsCategory? = null
                 SettingsCard(title = "Appearance") {
+                    val toggleINterrac = remember { MutableInteractionSource() }
+
                     ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -160,26 +165,56 @@ fun SettingsScreen(
                             SettingIcon(Icons.Outlined.SettingsBrightness)
                         },
                         supportingContent = {
-                            SingleChoiceSegmentedButtonRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
+                            ButtonGroup(
+                              modifier = Modifier  .fillMaxWidth(),
+                                overflowIndicator = {}
                             ) {
+
                                 DarkMode.entries.forEachIndexed { index, mode ->
-                                    SegmentedButton(
-                                        selected = settings.theme.darkMode == mode,
-                                        onClick = {
-                                            onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
-                                        },
-                                        shape = SegmentedButtonDefaults.itemShape(
-                                            index = index,
-                                            count = DarkMode.entries.size,
-                                        ),
-                                    ) {
-                                        Text(mode.label, style = MaterialTheme.typography.labelMedium)
-                                    }
+                                   val selected = settings.theme.darkMode == mode
+                                    customItem(menuContent = {}, buttonGroupContent = {
+                                        ToggleButton(
+                                            interactionSource = toggleINterrac,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .animateWidth(toggleINterrac),
+                                            checked = selected,
+                                            onCheckedChange = {
+                                                onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
+                                            }
+                                        ) {
+                                            Text(mode.label)
+                                        }
+                                    })
+//                                    toggleableItem(
+//                                        checked = selected,
+//                                        onCheckedChange = {
+//                                            onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
+//                                        },
+//                                        label = mode.label
+//                                    )
                                 }
-                            }
+                                }
+//                            SingleChoiceSegmentedButtonRow(
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .padding(top = 4.dp),
+//                            ) {
+//                                DarkMode.entries.forEachIndexed { index, mode ->
+//                                    SegmentedButton(
+//                                        selected = settings.theme.darkMode == mode,
+//                                        onClick = {
+//                                            onChange { it.copy(theme = it.theme.copy(darkMode = mode)) }
+//                                        },
+//                                        shape = SegmentedButtonDefaults.itemShape(
+//                                            index = index,
+//                                            count = DarkMode.entries.size,
+//                                        ),
+//                                    ) {
+//                                        Text(mode.label, style = MaterialTheme.typography.labelMedium)
+//                                    }
+//                                }
+//                            }
                         },
                     ) {
                         Text("Theme")
@@ -309,7 +344,7 @@ fun SettingsScreen(
                     )
                 }
 
-                SettingsCard(title = "MISCELLANEOUS") {
+                SettingsCard(title = "Miscellaneous") {
                     SettingsNavigateRow(
                         icon = Icons.Outlined.Home,
                         title = "Default startup page",
@@ -317,7 +352,7 @@ fun SettingsScreen(
                         isFirst = true,
                         onClick = { picker = SettingsPicker.STARTUP_PAGE },
                     )
-    SettingsNavigateRow(
+                    SettingsNavigateRow(
                         icon = Icons.Outlined.HourglassEmpty,
                         title = "Show setup again",
                         subtitle = "Reopen the first-launch permissions setup",
@@ -335,7 +370,7 @@ fun SettingsScreen(
                         onClick = {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/dev778g-me/expressive-clock"),
+                                "https://github.com/dev778g-me/expressive-clock".toUri(),
                             )
                             runCatching { context.startActivity(intent) }
                                 .onFailure {
