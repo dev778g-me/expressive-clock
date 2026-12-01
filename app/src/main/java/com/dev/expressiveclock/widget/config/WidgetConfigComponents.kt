@@ -1,4 +1,10 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.config
+import com.dev.expressiveclock.widget.render.DialGeometry
+import com.dev.expressiveclock.widget.render.FaceRenderer
+import com.dev.expressiveclock.widget.render.HandRenderer
+import com.dev.expressiveclock.widget.OptionCarousel
+import com.dev.expressiveclock.widget.ThumbnailImage
+import com.dev.expressiveclock.widget.WidgetColours
 
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -34,6 +40,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,15 +72,17 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -136,14 +145,14 @@ import com.dev.expressiveclock.data.WidgetFontFamily
 import com.dev.expressiveclock.data.WidgetType
 import java.util.Locale
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-private val CURATED_SHAPES = listOf(
+internal val CURATED_SHAPES = listOf(
     FaceShape.CIRCLE,
     FaceShape.ROUNDED_SQUARE,
 )
 
-private val CURATED_HANDS = listOf(
+internal val CURATED_HANDS = listOf(
     HandStyle.BATON,
     HandStyle.NEEDLE,
     HandStyle.LEAF,
@@ -151,7 +160,7 @@ private val CURATED_HANDS = listOf(
     HandStyle.ARROW,
 )
 
-private enum class DigitalLabelState {
+internal enum class DigitalLabelState {
     NONE,
     DAY_ONLY,
     DATE_ONLY,
@@ -191,200 +200,14 @@ fun WidgetFontFamily.toComposeFontFamily(weight: Int = 400): FontFamily = when (
  * The refined Widget Customisation Screen matching the visual mockups.
  */
 @Composable
-fun WidgetConfigScreen(
-    initial: WidgetConfig,
-    settings: ClockSettings,
-    isNew: Boolean = true,
-    onCancel: () -> Unit,
-    onSave: (WidgetConfig) -> Unit,
-) {
-    var config by remember(initial) { mutableStateOf(initial) }
-    val mainScrollState = rememberScrollState()
-
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                IconButton(onClick = onCancel) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                }
-                Text(
-                    text = "Edit widget",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                )
-                IconButton(onClick = onCancel) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Delete widget")
-                }
-            }
-
-            val isDigital = config.type == WidgetType.DIGITAL
-            val alignmentBias by animateFloatAsState(
-                targetValue = if (isDigital) 1f else -1f,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-                label = "typeBias",
-            )
-
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 24.dp, vertical = 8.dp)
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(4.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                        .fillMaxSize()
-                        .align(BiasAlignment(alignmentBias, 0f))
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFF2170E8)),
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable { config = config.copy(type = WidgetType.ANALOG) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "Analog",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                            color = if (!isDigital) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable { config = config.copy(type = WidgetType.DIGITAL) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "Digital",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                            color = if (isDigital) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            AnimatedContent(
-                targetState = config.type,
-                transitionSpec = {
-                    (fadeIn(tween(250)) + scaleIn(tween(250), initialScale = 0.96f))
-                        .togetherWith(fadeOut(tween(200)))
-                },
-                label = "previewTransition",
-            ) { targetType ->
-                if (targetType == WidgetType.DIGITAL) {
-                    DigitalPreview(config, settings, Modifier.padding(horizontal = 24.dp))
-                } else {
-                    AnalogPreview(config, settings, Modifier.padding(horizontal = 24.dp))
-                }
-            }
-
-            Box(modifier = Modifier.weight(1f)) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(mainScrollState),
-                ) {
-                    Spacer(Modifier.height(8.dp))
-                    AnimatedContent(
-                        targetState = config.type,
-                        transitionSpec = {
-                            fadeIn(tween(200)).togetherWith(fadeOut(tween(150)))
-                        },
-                        label = "controlsTransition",
-                    ) { targetType ->
-                        if (targetType == WidgetType.DIGITAL) {
-                            DigitalControls(config, settings, mainScrollState) { updated -> config = updated }
-                        } else {
-                            AnalogControls(config, settings) { updated -> config = updated }
-                        }
-                    }
-                    Spacer(Modifier.height(36.dp))
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(16.dp)
-                        .align(Alignment.TopCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.surface,
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                ),
-                            ),
-                        ),
-                )
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(20.dp)
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                    MaterialTheme.colorScheme.surface,
-                                ),
-                            ),
-                        ),
-                )
-            }
-
-            Button(
-                onClick = { onSave(config) },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2170E8)),
-                shape = CircleShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-                    .height(54.dp),
-            ) {
-                Text(
-                    text = if (isNew) "Add widget" else "Save",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TypefaceChooserCardRow(
+internal fun TypefaceChooserCardRow(
     value: WidgetFontFamily,
     onSelect: (WidgetFontFamily) -> Unit,
 ) {
     val listState = rememberLazyListState()
     LazyRow(
         state = listState,
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        contentPadding = PaddingValues(horizontal = 0.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -399,7 +222,7 @@ private fun TypefaceChooserCardRow(
                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(
                     width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) Color(0xFF2170E8) else MaterialTheme.colorScheme.outlineVariant,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 ),
                 modifier = Modifier
                     .width(108.dp)
@@ -418,7 +241,7 @@ private fun TypefaceChooserCardRow(
                             fontFamily = fontFam,
                             fontWeight = FontWeight.SemiBold,
                         ),
-                        color = if (selected) Color(0xFF2170E8) else MaterialTheme.colorScheme.onSurface,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                     )
                     Text(
@@ -435,15 +258,10 @@ private fun TypefaceChooserCardRow(
 }
 
 @Composable
-private fun DigitalControls(
+internal fun DigitalControls(
     config: WidgetConfig,
-    settings: ClockSettings,
-    mainScrollState: ScrollState,
     onUpdate: (WidgetConfig) -> Unit,
 ) {
-    var showAdvancedColors by remember { mutableStateOf(false) }
-    var showCustomColorPickerTarget by remember { mutableStateOf<String?>(null) }
-
     val availableWeights = remember(config.digitalFont) {
         when (config.digitalFont) {
             WidgetFontFamily.GOOGLE_SANS, WidgetFontFamily.GOOGLE_SANS_NORMAL -> listOf(
@@ -467,25 +285,12 @@ private fun DigitalControls(
         listOf(DigitalLayout.STACKED, DigitalLayout.HORIZONTAL, DigitalLayout.COMPACT)
     }
 
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (showAdvancedColors) 180f else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "chevronRotation",
-    )
-
-    LaunchedEffect(showAdvancedColors) {
-        if (showAdvancedColors) {
-            delay(120L)
-            mainScrollState.animateScrollTo(mainScrollState.maxValue)
-        }
-    }
-
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader("Layout")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 6.dp),
+                .padding(vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             selectableLayouts.forEach { layout ->
@@ -493,7 +298,7 @@ private fun DigitalControls(
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF2170E8) else MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier
                         .weight(1f)
                         .height(72.dp)
@@ -513,7 +318,7 @@ private fun DigitalControls(
                                 else -> "08:30"
                             },
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = if (selected) Color(0xFF2170E8) else MaterialTheme.colorScheme.onSurface,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = layout.label,
@@ -586,422 +391,14 @@ private fun DigitalControls(
             onChange = { onUpdate(config.copy(showDayOfWeek = it)) },
         )
 
-        SectionHeader("Colour")
-        ColourSwatchRowWithCustom(
-            selectedColor = config.digitalHourColor,
-            onSelectColor = { colorArgb ->
-                onUpdate(
-                    config.copy(
-                        digitalHourColor = colorArgb,
-                        digitalColonColor = colorArgb,
-                        digitalMinuteColor = colorArgb,
-                        digitalDayColor = colorArgb,
-                        digitalDateColor = colorArgb,
-                    ),
-                )
-            },
-            onOpenCustomPicker = { showCustomColorPickerTarget = "ALL" },
-        )
-
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 6.dp)
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { showAdvancedColors = !showAdvancedColors },
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Advanced colours",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Icon(
-                    Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = if (showAdvancedColors) "Collapse" else "Expand",
-                    tint = Color(0xFF2170E8),
-                    modifier = Modifier
-                        .size(22.dp)
-                        .graphicsLayer { rotationZ = chevronRotation },
-                )
-            }
-        }
-
-        AnimatedVisibility(
-            visible = showAdvancedColors,
-            enter = fadeIn(tween(250, easing = FastOutSlowInEasing)) +
-                    expandVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-            exit = fadeOut(tween(200, easing = FastOutSlowInEasing)) +
-                   shrinkVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SectionHeader("Hours colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.digitalHourColor,
-                    onSelectColor = { onUpdate(config.copy(digitalHourColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "HOUR" },
-                )
-
-                SectionHeader("Colon colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.digitalColonColor,
-                    onSelectColor = { onUpdate(config.copy(digitalColonColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "COLON" },
-                )
-
-                SectionHeader("Minutes colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.digitalMinuteColor,
-                    onSelectColor = { onUpdate(config.copy(digitalMinuteColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "MIN" },
-                )
-
-                SectionHeader("Day colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.digitalDayColor,
-                    onSelectColor = { onUpdate(config.copy(digitalDayColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "DAY" },
-                )
-
-                SectionHeader("Date colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.digitalDateColor,
-                    onSelectColor = { onUpdate(config.copy(digitalDateColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "DATE" },
-                )
-            }
-        }
-    }
-
-    if (showCustomColorPickerTarget != null) {
-        val initialColorLong = when (showCustomColorPickerTarget) {
-            "HOUR" -> config.digitalHourColor
-            "COLON" -> config.digitalColonColor
-            "MIN" -> config.digitalMinuteColor
-            "DAY" -> config.digitalDayColor
-            "DATE" -> config.digitalDateColor
-            "ANALOG_SECOND" -> config.analogSecondHandColor
-            "ANALOG_MAIN" -> config.analogPrimaryColor ?: if (config.colour == ColourSource.PALETTE) config.swatch.colorArgb else null
-            else -> config.digitalHourColor
-        } ?: WidgetColorSwatch.BLUE.colorArgb
-
-        CustomColorPickerDialog(
-            initialColor = Color(initialColorLong),
-            onDismiss = { showCustomColorPickerTarget = null },
-            onColorConfirmed = { chosenColor ->
-                val argb = chosenColor.toArgb().toLong() and 0xFFFFFFFFL
-                when (showCustomColorPickerTarget) {
-                    "ALL" -> onUpdate(
-                        config.copy(
-                            digitalHourColor = argb,
-                            digitalColonColor = argb,
-                            digitalMinuteColor = argb,
-                            digitalDayColor = argb,
-                            digitalDateColor = argb,
-                        ),
-                    )
-                    "HOUR" -> onUpdate(config.copy(digitalHourColor = argb))
-                    "COLON" -> onUpdate(config.copy(digitalColonColor = argb))
-                    "MIN" -> onUpdate(config.copy(digitalMinuteColor = argb))
-                    "DAY" -> onUpdate(config.copy(digitalDayColor = argb))
-                    "DATE" -> onUpdate(config.copy(digitalDateColor = argb))
-                    "ANALOG_SECOND" -> onUpdate(config.copy(analogSecondHandColor = argb))
-                    "ANALOG_MAIN" -> {
-                        val closestSwatch = WidgetColorSwatch.entries.firstOrNull { it.colorArgb == argb } ?: WidgetColorSwatch.BLUE
-                        onUpdate(
-                            config.copy(
-                                colour = ColourSource.PALETTE,
-                                swatch = closestSwatch,
-                                analogPrimaryColor = argb,
-                            ),
-                        )
-                    }
-                }
-            },
-        )
     }
 }
-
 @Composable
-private fun CustomColorPickerDialog(
-    initialColor: Color,
-    onDismiss: () -> Unit,
-    onColorConfirmed: (Color) -> Unit,
-) {
-    val hsvArray = remember(initialColor) {
-        val array = FloatArray(3)
-        android.graphics.Color.colorToHSV(initialColor.toArgb(), array)
-        array
-    }
-    var hue by remember { mutableFloatStateOf(hsvArray[0]) }
-    var saturation by remember { mutableFloatStateOf(hsvArray[1]) }
-    var value by remember { mutableFloatStateOf(hsvArray[2]) }
-
-    val currentColor = remember(hue, saturation, value) {
-        Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, value)))
-    }
-
-    var hexInput by remember(currentColor) {
-        mutableStateOf(String.format("%06X", (currentColor.toArgb() and 0xFFFFFF)))
-    }
-    var isHexValid by remember { mutableStateOf(true) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                "Choose custom colour",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(currentColor)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                val pureHueColor = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                        .pointerInput(Unit) {
-                            detectTapGestures { offset ->
-                                saturation = (offset.x / size.width).coerceIn(0f, 1f)
-                                value = (1f - offset.y / size.height).coerceIn(0f, 1f)
-                            }
-                        }
-                        .pointerInput(Unit) {
-                            detectDragGestures { change, _ ->
-                                saturation = (change.position.x / size.width).coerceIn(0f, 1f)
-                                value = (1f - change.position.y / size.height).coerceIn(0f, 1f)
-                            }
-                        },
-                ) {
-                    val widthPx = constraints.maxWidth.toFloat()
-                    val heightPx = constraints.maxHeight.toFloat()
-
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(Color.White, pureHueColor),
-                            ),
-                        )
-                        drawRect(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black),
-                            ),
-                        )
-
-                        val handleX = saturation * widthPx
-                        val handleY = (1f - value) * heightPx
-                        drawCircle(
-                            color = Color.White,
-                            radius = 12.dp.toPx(),
-                            center = Offset(handleX, handleY),
-                            style = Stroke(width = 3.dp.toPx()),
-                        )
-                        drawCircle(
-                            color = Color.Black,
-                            radius = 13.5.dp.toPx(),
-                            center = Offset(handleX, handleY),
-                            style = Stroke(width = 1.dp.toPx()),
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                val rainbowColors = listOf(
-                    Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red,
-                )
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(28.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-                        .pointerInput(Unit) {
-                            detectTapGestures { offset ->
-                                hue = (offset.x / size.width * 360f).coerceIn(0f, 360f)
-                            }
-                        }
-                        .pointerInput(Unit) {
-                            detectDragGestures { change, _ ->
-                                hue = (change.position.x / size.width * 360f).coerceIn(0f, 360f)
-                            }
-                        },
-                ) {
-                    val widthPx = constraints.maxWidth.toFloat()
-
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawRect(brush = Brush.horizontalGradient(colors = rainbowColors))
-
-                        val handleX = (hue / 360f) * widthPx
-                        drawCircle(
-                            color = Color.White,
-                            radius = 10.dp.toPx(),
-                            center = Offset(handleX, size.height / 2f),
-                            style = Stroke(width = 3.dp.toPx()),
-                        )
-                        drawCircle(
-                            color = Color.Black,
-                            radius = 11.5.dp.toPx(),
-                            center = Offset(handleX, size.height / 2f),
-                            style = Stroke(width = 1.dp.toPx()),
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = hexInput,
-                    onValueChange = { input ->
-                        val cleaned = input.removePrefix("#").trim().uppercase(Locale.ROOT)
-                        hexInput = cleaned
-                        if (cleaned.length == 6 && cleaned.all { it in "0123456789ABCDEF" }) {
-                            isHexValid = true
-                            try {
-                                val parsedArgb = android.graphics.Color.parseColor("#$cleaned")
-                                val newHsv = FloatArray(3)
-                                android.graphics.Color.colorToHSV(parsedArgb, newHsv)
-                                hue = newHsv[0]
-                                saturation = newHsv[1]
-                                value = newHsv[2]
-                            } catch (e: Exception) {
-                                isHexValid = false
-                            }
-                        } else {
-                            isHexValid = cleaned.length < 6 || cleaned.all { it in "0123456789ABCDEF" }
-                        }
-                    },
-                    label = { Text("Hex Colour (#RRGGBB)") },
-                    prefix = { Text("#") },
-                    isError = !isHexValid,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = { onColorConfirmed(currentColor); onDismiss() }) {
-                Text("Apply")
-            }
-        },
-        dismissButton = {
-            Button(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text("Cancel")
-            }
-        },
-    )
-}
-
-@Composable
-private fun ColourSwatchRowWithCustom(
-    selectedColor: Long?,
-    onSelectColor: (Long?) -> Unit,
-    onOpenCustomPicker: () -> Unit,
-) {
-    val predefinedArgbs = WidgetColorSwatch.entries.map { it.colorArgb }
-    val isCustomSelected = selectedColor != null && selectedColor !in predefinedArgbs
-    val customDisplayColor = if (isCustomSelected) Color(selectedColor) else Color.Transparent
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        WidgetColorSwatch.entries.forEach { swatch ->
-            val selected = selectedColor == swatch.colorArgb
-            val swatchColor = Color(swatch.colorArgb)
-
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(swatchColor)
-                    .border(
-                        width = if (selected) 3.dp else 0.dp,
-                        color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                        shape = CircleShape,
-                    )
-                    .clip(CircleShape)
-                    .clickable { onSelectColor(swatch.colorArgb) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = "Selected",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(if (isCustomSelected) customDisplayColor else MaterialTheme.colorScheme.surfaceContainerHigh)
-                .border(
-                    width = if (isCustomSelected) 3.dp else 1.dp,
-                    color = if (isCustomSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
-                    shape = CircleShape,
-                )
-                .clip(CircleShape)
-                .clickable { onOpenCustomPicker() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Palette,
-                contentDescription = "Custom colour",
-                tint = if (isCustomSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AnalogControls(
+internal fun AnalogControls(
     config: WidgetConfig,
     settings: ClockSettings,
     onUpdate: (WidgetConfig) -> Unit,
 ) {
-    var showCustomColorPickerTarget by remember { mutableStateOf<String?>(null) }
-
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader("Shape")
         OptionGroupSimple(
@@ -1017,33 +414,27 @@ private fun AnalogControls(
             onSelect = { onUpdate(config.copy(shape = it)) },
         )
 
+        val paddingSteps = listOf(2, 4, 8, 12, 16, 24)
+        val paddingIndex = paddingSteps.indexOf(config.clockPadding).coerceAtLeast(0).toFloat()
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+            Text(text = "Padding: ${config.clockPadding}dp", style = MaterialTheme.typography.labelLarge)
+            Slider(
+                value = paddingIndex,
+                onValueChange = { idx ->
+                    val i = idx.roundToInt().coerceIn(0, paddingSteps.lastIndex)
+                    onUpdate(config.copy(clockPadding = paddingSteps[i]))
+                },
+                valueRange = 0f..(paddingSteps.size - 1).toFloat(),
+                steps = paddingSteps.size - 2,
+            )
+        }
+
         SectionHeader("Background")
         OptionGroupSimple(
             value = config.faceFill,
             options = FaceFill.entries,
             optionLabel = { it.label },
             onSelect = { onUpdate(config.copy(faceFill = it)) },
-        )
-
-        val currentAnalogMainColor = config.analogPrimaryColor
-            ?: if (config.colour == ColourSource.PALETTE) config.swatch.colorArgb else null
-
-        SectionHeader("Colour")
-        ColourSwatchRowWithCustom(
-            selectedColor = currentAnalogMainColor,
-            onSelectColor = { colorArgb ->
-                if (colorArgb != null) {
-                    val swatch = WidgetColorSwatch.entries.firstOrNull { it.colorArgb == colorArgb } ?: WidgetColorSwatch.BLUE
-                    onUpdate(
-                        config.copy(
-                            colour = ColourSource.PALETTE,
-                            swatch = swatch,
-                            analogPrimaryColor = colorArgb,
-                        ),
-                    )
-                }
-            },
-            onOpenCustomPicker = { showCustomColorPickerTarget = "ANALOG_MAIN" },
         )
 
         IndexCarousel(
@@ -1074,23 +465,6 @@ private fun AnalogControls(
                 onUpdate(config.copy(secondHand = if (enabled) HandStyle.BATON else HandStyle.OFF))
             },
         )
-
-        AnimatedVisibility(
-            visible = config.secondHand != HandStyle.OFF,
-            enter = fadeIn(tween(260, easing = FastOutSlowInEasing)) +
-                    expandVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-            exit = fadeOut(tween(220, easing = FastOutSlowInEasing)) +
-                   shrinkVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SectionHeader("Second hand colour")
-                ColourSwatchRowWithCustom(
-                    selectedColor = config.analogSecondHandColor,
-                    onSelectColor = { onUpdate(config.copy(analogSecondHandColor = it)) },
-                    onOpenCustomPicker = { showCustomColorPickerTarget = "ANALOG_SECOND" },
-                )
-            }
-        }
 
         ControlSwitchRow(
             title = "Numerals",
@@ -1187,48 +561,11 @@ private fun AnalogControls(
         }
     }
 
-    if (showCustomColorPickerTarget != null) {
-        val initialColorLong = when (showCustomColorPickerTarget) {
-            "ANALOG_SECOND" -> config.analogSecondHandColor
-            "ANALOG_MAIN" -> config.analogPrimaryColor ?: if (config.colour == ColourSource.PALETTE) config.swatch.colorArgb else null
-            else -> config.analogPrimaryColor ?: if (config.colour == ColourSource.PALETTE) config.swatch.colorArgb else null
-        } ?: WidgetColorSwatch.BLUE.colorArgb
 
-        CustomColorPickerDialog(
-            initialColor = Color(initialColorLong),
-            onDismiss = { showCustomColorPickerTarget = null },
-            onColorConfirmed = { chosenColor ->
-                val argb = chosenColor.toArgb().toLong() and 0xFFFFFFFFL
-                when (showCustomColorPickerTarget) {
-                    "ANALOG_SECOND" -> onUpdate(config.copy(analogSecondHandColor = argb))
-                    "ANALOG_MAIN" -> {
-                        val closestSwatch = WidgetColorSwatch.entries.firstOrNull { it.colorArgb == argb } ?: WidgetColorSwatch.BLUE
-                        onUpdate(
-                            config.copy(
-                                colour = ColourSource.PALETTE,
-                                swatch = closestSwatch,
-                                analogPrimaryColor = argb,
-                            ),
-                        )
-                    }
-                    else -> {
-                        val closestSwatch = WidgetColorSwatch.entries.firstOrNull { it.colorArgb == argb } ?: WidgetColorSwatch.BLUE
-                        onUpdate(
-                            config.copy(
-                                colour = ColourSource.PALETTE,
-                                swatch = closestSwatch,
-                                analogPrimaryColor = argb,
-                            ),
-                        )
-                    }
-                }
-            },
-        )
-    }
+
 }
-
 @Composable
-private fun DigitalPreview(
+internal fun DigitalPreview(
     config: WidgetConfig,
     settings: ClockSettings,
     modifier: Modifier = Modifier,
@@ -1271,7 +608,7 @@ private fun DigitalPreview(
             .fillMaxWidth()
             .height(previewCardHeight)
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(28.dp)),
+            .clip(RoundedCornerShape(24.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (wallpaper != null) {
@@ -1282,20 +619,16 @@ private fun DigitalPreview(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            val gradientColors = if (isDark) {
-                listOf(Color(0xFF1E293B), Color(0xFF0F172A), Color(0xFF111827))
-            } else {
-                listOf(Color(0xFFC7D9FA), Color(0xFFE2D9F3), Color(0xFFE5ECF6))
-            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.linearGradient(gradientColors)),
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow),
             )
         }
 
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(24.dp),
             color = when (config.digitalBackground) {
                 DigitalBackground.FILLED -> faceColor
                 else -> Color.Transparent
@@ -1505,7 +838,7 @@ private fun DigitalPreview(
 }
 
 @Composable
-private fun AnalogPreview(
+internal fun AnalogPreview(
     config: WidgetConfig,
     settings: ClockSettings,
     modifier: Modifier = Modifier,
@@ -1520,7 +853,7 @@ private fun AnalogPreview(
             .fillMaxWidth()
             .height(250.dp)
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(28.dp)),
+            .clip(RoundedCornerShape(24.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (wallpaper != null) {
@@ -1531,15 +864,11 @@ private fun AnalogPreview(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            val gradientColors = if (isDark) {
-                listOf(Color(0xFF1E293B), Color(0xFF0F172A), Color(0xFF111827))
-            } else {
-                listOf(Color(0xFFC7D9FA), Color(0xFFE2D9F3), Color(0xFFE5ECF6))
-            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.linearGradient(gradientColors)),
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow),
             )
         }
 
@@ -1571,7 +900,7 @@ private fun AnalogPreview(
 }
 
 @Composable
-private fun HandCarousel(
+internal fun HandCarousel(
     label: String,
     value: HandStyle,
     settings: ClockSettings,
@@ -1607,7 +936,7 @@ private fun HandCarousel(
 }
 
 @Composable
-private fun IndexCarousel(
+internal fun IndexCarousel(
     label: String,
     value: MinorIndex,
     settings: ClockSettings,
@@ -1658,7 +987,7 @@ private fun IndexCarousel(
     }
 }
 
-private fun renderStill(
+internal fun renderStill(
     context: Context,
     config: WidgetConfig,
     settings: ClockSettings,
@@ -1690,103 +1019,67 @@ private fun renderStill(
 }
 
 @Composable
-private fun <T> OptionGroupSimple(
+internal fun <T> OptionGroupSimple(
     value: T,
     options: List<T>,
     optionLabel: (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    val selectedIndex = options.indexOf(value).coerceAtLeast(0)
-    val alignmentBias by animateFloatAsState(
-        targetValue = if (options.size > 1) -1f + (2f * selectedIndex / (options.size - 1)) else -1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioLowBouncy),
-        label = "optionPillBias",
-    )
-
-    Box(
+    val scrollState = rememberScrollState()
+    Row(
         modifier = Modifier
-            .padding(horizontal = 24.dp, vertical = 6.dp)
             .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(23.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(3.dp),
+            .horizontalScroll(scrollState)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(1f / options.size)
-                .fillMaxSize()
-                .align(BiasAlignment(alignmentBias, 0f))
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF2170E8)),
-        )
-
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            options.forEach { option ->
-                val selected = option == value
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable { onSelect(option) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = optionLabel(option),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+        options.forEach { option ->
+            val selected = option == value
+            ToggleButton(checked = selected, onCheckedChange = { onSelect(option) }) {
+                Text(optionLabel(option))
             }
         }
     }
 }
 
 @Composable
-private fun ControlSwitchRow(
+internal fun ControlSwitchRow(
     title: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    ListItem(
+        modifier = Modifier.fillMaxWidth(),
+        trailingContent = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onChange,
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Switch(
-            checked = checked,
-            onCheckedChange = onChange,
-        )
     }
 }
 
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 4.dp),
+        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
     )
 }
 
 @SuppressLint("MissingPermission")
 @Composable
-private fun rememberWallpaperBitmap(): ImageBitmap? {
+internal fun rememberWallpaperBitmap(): ImageBitmap? {
     val context = LocalContext.current
     return remember {
         try {

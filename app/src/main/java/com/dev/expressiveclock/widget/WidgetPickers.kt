@@ -114,11 +114,11 @@ fun <T> OptionCarousel(
     }
 
     Column(Modifier.padding(vertical = 6.dp)) {
-        PickerLabel(label, Modifier.padding(start = CAROUSEL_EDGE))
+        PickerLabel(label)
         LazyRow(
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(CAROUSEL_GAP),
-            contentPadding = PaddingValues(horizontal = CAROUSEL_EDGE),
+            contentPadding = PaddingValues(horizontal = 0.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(options) { option ->
@@ -130,7 +130,7 @@ fun <T> OptionCarousel(
                     Box(
                         Modifier
                             .size(itemSize)
-                            .clip(RoundedCornerShape(ITEM_CORNER))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(
                                 if (selected) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.surfaceContainerHighest,
