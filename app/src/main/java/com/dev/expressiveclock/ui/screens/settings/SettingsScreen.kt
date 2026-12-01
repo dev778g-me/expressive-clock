@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Home
@@ -340,6 +341,12 @@ fun SettingsScreen(
                         onClick = { picker = SettingsPicker.STARTUP_PAGE },
                     )
                     SettingsNavigateRow(
+                        icon = Icons.AutoMirrored.Outlined.Label,
+                        title = "App label",
+                        subtitle = if (settings.useShortAppName) "Clock" else "Expressive Clock",
+                        onClick = { picker = SettingsPicker.APP_LABEL },
+                    )
+                    SettingsNavigateRow(
                         icon = Icons.Outlined.HourglassEmpty,
                         title = "Show setup again",
                         subtitle = "Reopen the first-launch permissions setup",
@@ -446,6 +453,17 @@ fun SettingsScreen(
                 onDismiss = { picker = null },
                 onSelect = { selected ->
                     onChange { it.copy(defaultStartupPage = selected) }
+                    picker = null
+                },
+            )
+            SettingsPicker.APP_LABEL -> ChoicePickerSheet(
+                title = "App label",
+                options = listOf(false, true),
+                selected = settings.useShortAppName,
+                label = { if (it) "Clock" else "Expressive Clock" },
+                onDismiss = { picker = null },
+                onSelect = { selected ->
+                    onChange { it.copy(useShortAppName = selected) }
                     picker = null
                 },
             )

@@ -170,7 +170,7 @@ fun <T> ChoicePickerSheet(
     }
 }
 
-internal enum class SettingsPicker { THEME, SILENCE, SNOOZE, WEEK_START, PRIVACY, PRESETS, STARTUP_PAGE }
+internal enum class SettingsPicker { THEME, SILENCE, SNOOZE, WEEK_START, PRIVACY, PRESETS, STARTUP_PAGE, APP_LABEL }
 
 internal enum class SettingsCategory(val title: String, val subtitle: String, val icon: ImageVector) {
     APPEARANCE("Appearance", "Theme, colours and display", Icons.Outlined.Palette),
