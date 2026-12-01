@@ -1,4 +1,4 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.render
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -57,6 +57,9 @@ object FaceRenderer {
 
         val outline = FaceOutline(path, wf / 2f, hf / 2f)
         val r = outline.rMin
+        val density = context.resources.displayMetrics.density
+        val paddingPx = (config.clockPadding * density).toInt().coerceAtLeast(0)
+        val innerR = (r - paddingPx).coerceAtLeast(r * 0.5f)
 
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         when (config.faceFill) {
@@ -79,10 +82,10 @@ object FaceRenderer {
             )
         }
 
-        drawIndices(context, canvas, config, colours, outline, path, r)
-        drawNumerals(context, canvas, config, colours, outline, r)
+        drawIndices(context, canvas, config, colours, outline, path, innerR)
+        drawNumerals(context, canvas, config, colours, outline, innerR)
 
-        return Face(bitmap, r, wf / 2f, hf / 2f)
+        return Face(bitmap, innerR, wf / 2f, hf / 2f)
     }
 
     /** Dots or ticks at the hour positions the numerals do not occupy. */

@@ -307,6 +307,7 @@ private fun encodeWidgetConfig(c: WidgetConfig) = JSONObject()
     .put("palette", c.palette.name)
     .put("swatch", c.swatch.name)
     .apply { c.analogPrimaryColor?.let { put("anPrimaryCol", it) } }
+    .put("clockPadding", c.clockPadding)
     .toString()
 
 private fun parseWidgetConfig(s: String): WidgetConfig = runCatching {
@@ -362,6 +363,7 @@ private fun parseWidgetConfig(s: String): WidgetConfig = runCatching {
         palette = enumOr(o.optString("palette"), Palette.CONCEPT),
         swatch = enumOr(o.optString("swatch"), WidgetColorSwatch.BLUE),
         analogPrimaryColor = o.optLong("anPrimaryCol").takeIf { it != 0L },
+        clockPadding = o.optInt("clockPadding", 8),
     )
 }.getOrDefault(WidgetConfig())
 

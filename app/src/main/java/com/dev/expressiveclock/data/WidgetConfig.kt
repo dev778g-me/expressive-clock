@@ -48,6 +48,8 @@ data class WidgetConfig(
     val datePosition: DatePosition = DatePosition.FOUR_THIRTY,
 
     val colour: ColourSource = ColourSource.FOLLOW_APP,
+    /** Padding (dp) around the clock face inside the widget. */
+    val clockPadding: Int = 8,
     /** Only read when [colour] is [ColourSource.PALETTE]. */
     val palette: Palette = Palette.CONCEPT,
     val swatch: WidgetColorSwatch = WidgetColorSwatch.BLUE,
