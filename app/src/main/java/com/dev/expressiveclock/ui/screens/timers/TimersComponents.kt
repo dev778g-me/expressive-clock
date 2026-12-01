@@ -1305,7 +1305,7 @@ internal fun TimerControls(
                                         .animateWidth(secondsInteraction),
                                     interactionSource = secondsInteraction,
                                     shapes = androidx.compose.material3.ButtonShapes(
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = ButtonGroupDefaults.connectedMiddleButtonShapes().shape,
                                         pressedShape = ButtonGroupDefaults.connectedMiddleButtonPressShape,
                                     ),
                                 ) {

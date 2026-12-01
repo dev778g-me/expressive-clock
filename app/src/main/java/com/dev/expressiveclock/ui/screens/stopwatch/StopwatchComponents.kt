@@ -764,7 +764,7 @@ internal fun StopwatchControls(
                                         .animateWidth(startStopInteraction),
                                     interactionSource = startStopInteraction,
                                     shapes = androidx.compose.material3.ButtonShapes(
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = ButtonGroupDefaults.connectedMiddleButtonShapes().shape,
                                         pressedShape = ButtonGroupDefaults.connectedMiddleButtonPressShape,
                                     ),
                                     colors = ButtonDefaults.buttonColors(
