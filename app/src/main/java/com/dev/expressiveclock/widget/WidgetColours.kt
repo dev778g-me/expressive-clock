@@ -8,9 +8,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.toArgb
 import com.dev.expressiveclock.data.ClockSettings
+import com.dev.expressiveclock.data.WidgetConfig
 import com.dev.expressiveclock.data.ColourSource
 import com.dev.expressiveclock.data.DarkMode
-import com.dev.expressiveclock.data.WidgetConfig
+import com.dev.expressiveclock.widget.render.FaceRenderer
 import com.dev.expressiveclock.ui.theme.toAmoledBlack
 
 object WidgetColours {
@@ -49,14 +50,14 @@ object WidgetColours {
         }
 
         return FaceRenderer.Colours(
-            face = scheme.surfaceContainerHigh.toArgb(),
-            onFace = scheme.onSurface.toArgb(),
+            face = scheme.primaryContainer.toArgb(),
+            onFace = scheme.onPrimaryContainer.toArgb(),
             minor = scheme.onSurfaceVariant.toArgb(),
             outline = scheme.outlineVariant.toArgb(),
             accent = primaryAccent,
             hourHand = primaryAccent,
             minuteHand = scheme.tertiary.toArgb(),
-            secondHand = config.analogSecondHandColor?.toInt() ?: scheme.secondary.toArgb(),
+            secondHand = scheme.tertiary.toArgb(),
             pin = scheme.onSurface.toArgb(),
         )
     }
