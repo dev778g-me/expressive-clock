@@ -1,4 +1,4 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.render
 
 import com.dev.expressiveclock.data.IndexSet
 import com.dev.expressiveclock.data.NumeralSize

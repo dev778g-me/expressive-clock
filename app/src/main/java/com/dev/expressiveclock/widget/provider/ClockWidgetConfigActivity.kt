@@ -1,4 +1,6 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.provider
+import com.dev.expressiveclock.widget.render.ClockWidgetRenderer
+import com.dev.expressiveclock.widget.render.DigitalClockWidgetRenderer
 
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -13,6 +15,7 @@ import com.dev.expressiveclock.data.ClockStore
 import com.dev.expressiveclock.data.WidgetConfig
 import com.dev.expressiveclock.data.WidgetType
 import com.dev.expressiveclock.ui.theme.ClockTheme
+import com.dev.expressiveclock.widget.config.WidgetConfigScreen
 import kotlinx.coroutines.launch
 
 class ClockWidgetConfigActivity : ComponentActivity() {

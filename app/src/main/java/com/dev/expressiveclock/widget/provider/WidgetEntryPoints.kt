@@ -1,4 +1,4 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.provider
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

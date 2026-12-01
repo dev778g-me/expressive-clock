@@ -1,4 +1,4 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.render
 
 import android.graphics.Matrix
 import android.graphics.Path

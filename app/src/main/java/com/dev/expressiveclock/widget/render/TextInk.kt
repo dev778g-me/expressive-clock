@@ -1,4 +1,4 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.render
 
 import android.content.Context
 import android.graphics.Paint

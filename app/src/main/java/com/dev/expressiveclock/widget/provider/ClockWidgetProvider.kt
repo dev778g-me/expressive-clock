@@ -1,4 +1,6 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.provider
+import com.dev.expressiveclock.widget.render.ClockWidgetRenderer
+import com.dev.expressiveclock.widget.render.DigitalClockWidgetRenderer
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

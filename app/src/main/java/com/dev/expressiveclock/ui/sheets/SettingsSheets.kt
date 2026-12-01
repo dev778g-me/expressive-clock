@@ -52,8 +52,8 @@ import com.dev.expressiveclock.data.SILENT
 import com.dev.expressiveclock.data.WeekStart
 import com.dev.expressiveclock.data.formatPresetLabel
 import com.dev.expressiveclock.ui.theme.Palette
-import com.dev.expressiveclock.widget.ClockWidgetProvider
-import com.dev.expressiveclock.widget.WidgetEntryPoints
+import com.dev.expressiveclock.widget.provider.ClockWidgetProvider
+import com.dev.expressiveclock.widget.provider.WidgetEntryPoints
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable

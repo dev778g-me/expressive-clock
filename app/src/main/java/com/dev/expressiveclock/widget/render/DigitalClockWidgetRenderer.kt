@@ -1,4 +1,5 @@
-package com.dev.expressiveclock.widget
+package com.dev.expressiveclock.widget.render
+import com.dev.expressiveclock.widget.WidgetColours
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
