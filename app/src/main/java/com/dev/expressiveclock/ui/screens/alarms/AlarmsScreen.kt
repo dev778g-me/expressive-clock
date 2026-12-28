@@ -147,24 +147,7 @@ import com.dev.expressiveclock.ui.theme.StretchedCaps
 import java.time.DayOfWeek
 import kotlin.math.sin
 
-private const val CONTENT_INSET_DP = 18.1f
 
-private const val SWITCH_ROW_VISIBLE_DP = 40f
-/** Measured: the minutes are three-quarters of the hour's cap height, cap-tops aligned. */
-private const val MINUTE_CAP_FRACTION = 0.743f
-/** Measured: the meridiem's cap is 0.145 of the hour's. */
-private const val MERIDIEM_FRACTION = 0.145f
-/** Derived, so the column closes on the hour's baseline: 1 − 0.743 − 0.145. */
-private const val MERIDIEM_GAP_FRACTION = 1f - MINUTE_CAP_FRACTION - MERIDIEM_FRACTION
-private const val TRACKING_DELTA_AS_CAP = ClockFace.TRACKING_DELTA / ClockFace.DIGIT_EM
-private const val GAP_FRACTION = 8.3f / 155f - 2f * TRACKING_DELTA_AS_CAP
-private const val SWITCH_TOUCH_INSET_DP = 8f
-/** A little shorter than the switch's 32 dp track, because level with it reads as shouting. */
-private const val DAY_CAP_DP = 23f
-/** Fixed, so the block is one width whatever the repeat pattern and the switch never shifts. */
-private const val DAY_BLOCK_DP = 91f
-/** The constant slice of space between letters. The scale is derived from it, not tuned. */
-private const val DAY_TRACKING_DP = 2.2f
 
 @Composable
 fun AlarmsScreen(

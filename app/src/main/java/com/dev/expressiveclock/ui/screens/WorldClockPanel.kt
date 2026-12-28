@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -61,6 +62,8 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
@@ -118,12 +121,6 @@ fun WorldClockPanel(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .glass(
-                shape = RoundedCornerShape(28.dp),
-                tint = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f),
-                borderAlpha = .82f,
-                shadowElevation = 14.dp,
-            )
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -151,8 +148,13 @@ fun WorldClockPanel(
                 .weight(.55f),
         )
 
-        AddLocationButton(onClick = onAddLocation)
-    }
+        FilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = onAddLocation , shapes = ButtonDefaults.shapes()) {
+            Icon(imageVector = Icons.Rounded.Add,"add")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Add Location")
+        }
+
+     }
     }
 }
 
@@ -579,26 +581,6 @@ private fun SavedLocationRow(
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .7f),
             modifier = Modifier.padding(start = 4.dp).size(20.dp),
         )
-    }
-}
-
-@Composable
-private fun AddLocationButton(onClick: () -> Unit) {
-    val primary = MaterialTheme.colorScheme.primary
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clickable(onClick = onClick)
-            .clip(CircleShape)
-            .background(primary.copy(alpha = .12f), CircleShape)
-            .padding(horizontal = 18.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.Add, null, tint = primary, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.size(8.dp))
-        Text("Add Location", style = MaterialTheme.typography.titleMedium, color = primary)
     }
 }
 
